@@ -1,12 +1,10 @@
 """
-Hill Cipher Secure Messenger - Streamlit Web Application
-Complies with School of Engineering, JG University BTech CSE Project Handbook
-Integrates Linear Algebra (from-scratch math), SQLite DBMS, and DSA.
+Hill Cipher Secure Messenger - High-Clarity Interactive Web Application
+School of Engineering, JG University | BTech CSE - Linear Algebra Project
 """
 import streamlit as st
 import numpy as np
 import pandas as pd
-import json
 import sys
 import os
 
@@ -24,15 +22,14 @@ from math_engine.core_matrix import (
     matrix_multiply
 )
 from math_engine.hill_cipher import HillCipher
-from math_engine.linear_systems import known_plaintext_attack, solve_matrix_equation_mod
+from math_engine.linear_systems import known_plaintext_attack
 from math_engine.validation import run_comprehensive_validation_suite
-from ds.hash_map import CustomHashMap
 from ds.text_processor import TextProcessor
 from db.database import Database
 
 # Page Configuration
 st.set_page_config(
-    page_title="Hill Cipher Secure Messenger | Linear Algebra",
+    page_title="Hill Cipher Secure Messenger",
     page_icon="🔐",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -46,602 +43,601 @@ def get_db():
 db = get_db()
 processor = TextProcessor()
 
-# Session State for Authentication
-if "user" not in st.session_state:
-    # Auto-login default user Alice for seamless faculty grading
-    alice = db.authenticate_user("alice", "alice123")
-    st.session_state.user = alice
+# Auto-login default user Alice if not set
+if "user" not in st.session_state or st.session_state.user is None:
+    st.session_state.user = db.authenticate_user("alice", "alice123")
 
-# Custom CSS for university presentation aesthetics
+# Custom Modern CSS for a clean, intuitive, professional experience
 st.markdown("""
 <style>
-    .main-title {
-        font-size: 2.2rem;
-        font-weight: 700;
-        color: #1E3A8A;
-        margin-bottom: 0.2rem;
+    /* Modern typography & container styling */
+    .block-container {
+        padding-top: 1.8rem;
+        padding-bottom: 2.5rem;
+        max-width: 1200px;
     }
-    .sub-title {
-        font-size: 1.05rem;
-        color: #4B5563;
+    .app-header {
+        background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
+        color: white;
+        padding: 1.5rem 2rem;
+        border-radius: 12px;
         margin-bottom: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
-    .card {
-        background-color: #F8FAFC;
-        border-radius: 8px;
-        padding: 1.2rem;
+    .app-header h1 {
+        color: white;
+        margin: 0;
+        font-size: 2.1rem;
+        font-weight: 700;
+    }
+    .app-header p {
+        color: #E0E7FF;
+        margin: 0.3rem 0 0 0;
+        font-size: 1.05rem;
+    }
+    /* Persona switcher bar */
+    .persona-bar {
+        background: #F1F5F9;
+        border: 1px solid #CBD5E1;
+        border-radius: 10px;
+        padding: 0.8rem 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    /* Clean Cards */
+    .ui-card {
+        background: white;
         border: 1px solid #E2E8F0;
-        margin-bottom: 1rem;
+        border-radius: 10px;
+        padding: 1.3rem;
+        margin-bottom: 1.2rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
-    .stAlert {
+    .ui-card-title {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #1E293B;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    /* Badges */
+    .badge {
+        display: inline-block;
+        padding: 0.25rem 0.6rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border-radius: 9999px;
+    }
+    .badge-green { background: #DCFCE7; color: #166534; }
+    .badge-red { background: #FEE2E2; color: #991B1B; }
+    .badge-blue { background: #DBEAFE; color: #1E40AF; }
+    .badge-yellow { background: #FEF9C3; color: #854D0E; }
+    
+    /* Matrix Display Box */
+    .matrix-box {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
         border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+        font-family: monospace;
+    }
+    /* Chat message bubble */
+    .chat-bubble-received {
+        background: #EFF6FF;
+        border-left: 4px solid #3B82F6;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
     }
 </style>
 """, unsafe_allow_html=True)
 
 
-# ---------------- SIDEBAR: AUTH & CONTROLS ---------------- #
-with st.sidebar:
-    st.image("https://img.icons8.com/color/96/matrix.png", width=64)
-    st.markdown("### **JG University | BTech CSE**")
-    st.markdown("**Linear Algebra Project**")
-    st.markdown("---")
-    
-    curr_user = st.session_state.user
-    if curr_user:
-        st.success(f"👤 Logged in as: **{curr_user['full_name']}** (`@{curr_user['username']}`)")
-        if st.button("🚪 Log Out", use_container_width=True):
-            st.session_state.user = None
-            st.rerun()
+# ---------------- TOP HEADER & QUICK USER SWITCHER ---------------- #
+st.markdown("""
+<div class="app-header">
+    <h1>🔐 Hill Cipher Secure Messenger</h1>
+    <p>Real-World Linear Algebra: Systems of Equations, Invertible Matrices, Modular Determinants & Cryptanalysis</p>
+</div>
+""", unsafe_allow_html=True)
+
+# User Persona Switcher Bar at the top for instant testing between accounts
+col_user_info, col_user_switch = st.columns([1.2, 1.8])
+
+with col_user_info:
+    if st.session_state.user:
+        u = st.session_state.user
+        st.markdown(
+            f"👤 **Current User:** `{u['full_name']}` (**@{u['username']}**)"
+        )
     else:
-        st.warning("🔒 Please Log In or Register")
-        auth_mode = st.radio("Mode", ["Login", "Register"], horizontal=True)
-        
-        if auth_mode == "Login":
-            u_name = st.text_input("Username", key="login_u")
-            u_pass = st.text_input("Password", type="password", key="login_p")
-            if st.button("Sign In", type="primary", use_container_width=True):
-                user = db.authenticate_user(u_name, u_pass)
-                if user:
-                    st.session_state.user = user
-                    st.success("Authenticated!")
-                    st.rerun()
-                else:
-                    st.error("Invalid credentials.")
-                    
-            st.markdown("---")
-            st.markdown("**Quick Login for Evaluators:**")
-            cols = st.columns(2)
-            if cols[0].button("Alice (Math Lead)", use_container_width=True):
-                st.session_state.user = db.authenticate_user("alice", "alice123")
-                st.rerun()
-            if cols[1].button("Bob (Data Lead)", use_container_width=True):
-                st.session_state.user = db.authenticate_user("bob", "bob123")
-                st.rerun()
-        else:
-            new_u = st.text_input("Username", key="reg_u")
-            new_name = st.text_input("Full Name", key="reg_n")
-            new_p = st.text_input("Password", type="password", key="reg_p")
-            if st.button("Register Account", type="primary", use_container_width=True):
-                ok, msg, uid = db.register_user(new_u, new_p, new_name)
-                if ok:
-                    st.success("Registered! You can now log in.")
-                else:
-                    st.error(msg)
-                    
-    st.markdown("---")
-    st.markdown("""
-    **Handbook Requirements:**
-    - ✅ From-scratch matrix algebra
-    - ✅ Determinant coprime check mod 26
-    - ✅ Extended Euclidean algorithm
-    - ✅ SQLite DB (ciphertext only)
-    - ✅ 200+ char message demo
-    - ✅ 2x2 Known-plaintext attack
-    """)
+        st.warning("⚠️ No user signed in. Please pick a persona below.")
 
+with col_user_switch:
+    st.write("**Switch Active Persona for Testing:**")
+    btn_cols = st.columns(4)
+    if btn_cols[0].button("👩‍💻 Alice (Math)", use_container_width=True):
+        st.session_state.user = db.authenticate_user("alice", "alice123")
+        st.rerun()
+    if btn_cols[1].button("👨‍💻 Bob (Data)", use_container_width=True):
+        st.session_state.user = db.authenticate_user("bob", "bob123")
+        st.rerun()
+    if btn_cols[2].button("👨‍🔬 Charlie (Sys)", use_container_width=True):
+        st.session_state.user = db.authenticate_user("charlie", "charlie123")
+        st.rerun()
+    if btn_cols[3].button("🕵️ Eve (Attacker)", use_container_width=True):
+        st.session_state.user = db.authenticate_user("eve", "eve123")
+        st.rerun()
 
-# ---------------- MAIN APPLICATION TABS ---------------- #
-st.markdown('<div class="main-title">🔐 Hill Cipher Secure Messenger</div>', unsafe_allow_html=True)
-st.markdown(
-    '<div class="sub-title">A real-world Linear Algebra application demonstrating linear transformations, modular determinants, matrix inverses, and cryptanalysis.</div>',
-    unsafe_allow_html=True
-)
+st.markdown("---")
 
-tab_msg, tab_checker, tab_attack, tab_validate, tab_theory = st.tabs([
-    "💬 Secure Messenger",
-    "🧮 Key Checker & Diagnostic Lab",
-    "🕵️ Cryptanalysis (Attack Demo)",
-    "🔬 NumPy Validation Suite",
-    "📖 Linear Algebra Concept Map"
+# ---------------- NAVIGATION TABS ---------------- #
+tab_messenger, tab_checker, tab_attack, tab_validate, tab_theory = st.tabs([
+    "💬 1. Secure Messenger",
+    "🧮 2. Key Checker & Diagnostic Lab",
+    "🕵️ 3. Crack Key (Attack Demo)",
+    "🔬 4. NumPy Library Validation",
+    "📖 5. Linear Algebra Concept Map"
 ])
 
 
 # =========================================================================
-# TAB 1: SECURE MESSENGER
+# TAB 1: SECURE MESSENGER (STREAMLINED & INTUITIVE)
 # =========================================================================
-with tab_msg:
+with tab_messenger:
     if not st.session_state.user:
-        st.info("👋 Please sign in from the sidebar to access your inbox and send messages.")
+        st.info("👋 Please select a user persona above to begin.")
     else:
         user_id = st.session_state.user["id"]
-        col_compose, col_inbox = st.columns([1.1, 0.9])
+        username = st.session_state.user["username"]
         
-        # --- COMPOSE SECTION ---
-        with col_compose:
-            st.subheader("📤 Compose Encrypted Message")
+        # Two Clean Columns: Send (Left) and Inbox (Right)
+        col_send, col_inbox = st.columns([1.1, 0.9], gap="large")
+        
+        # ---------------- SEND COLUMN ---------------- #
+        with col_send:
+            st.markdown("### 📤 Send an Encrypted Message")
             
-            # 1. Receiver Selection
+            # Step 1: Pick Recipient
             all_users = db.get_all_users()
             other_users = [u for u in all_users if u["id"] != user_id]
-            if not other_users:
-                st.warning("No other users found. Register another user to send messages.")
-                receiver_user = None
-            else:
-                user_options = {f"{u['full_name']} (@{u['username']})": u["id"] for u in other_users}
-                selected_user_str = st.selectbox("Select Recipient", list(user_options.keys()))
-                receiver_id = user_options[selected_user_str]
+            recipient_map = {f"{u['full_name']} (@{u['username']})": u["id"] for u in other_users}
             
-            # 2. Key Selection
-            user_keys = db.get_user_keys(user_id)
-            key_source = st.radio("Key Selection Mode", ["Saved Keychain", "Generate New Random Key", "Manual Key Entry"], horizontal=True)
+            if not recipient_map:
+                st.warning("No other users available.")
+                chosen_recipient_id = None
+            else:
+                chosen_recipient_label = st.selectbox(
+                    "**Step 1: Choose Recipient**",
+                    list(recipient_map.keys()),
+                    help="Select who will receive and decrypt this secret message."
+                )
+                chosen_recipient_id = recipient_map[chosen_recipient_label]
+
+            # Step 2: Choose Key
+            st.markdown("**Step 2: Choose Encryption Key Matrix ($K$)**")
+            key_choice = st.radio(
+                "Key Selection",
+                [
+                    "⚡ Standard 2x2 Key (Fast & Easy to Track)",
+                    "🛡️ Lester Hill 3x3 Key (Classic 1929 Cipher)",
+                    "🎲 Auto-Generate Random Valid Key",
+                    "✏️ Enter Custom Matrix"
+                ],
+                horizontal=True,
+                label_visibility="collapsed"
+            )
             
             active_key = None
-            key_id = None
+            key_name_to_save = ""
             
-            if key_source == "Saved Keychain":
-                if not user_keys:
-                    st.info("You don't have any saved keys yet. Generate or enter one below!")
+            if key_choice == "⚡ Standard 2x2 Key (Fast & Easy to Track)":
+                active_key = [[3, 3], [2, 5]]
+                key_name_to_save = "Standard 2x2 Key"
+            elif key_choice == "🛡️ Lester Hill 3x3 Key (Classic 1929 Cipher)":
+                active_key = [[6, 24, 1], [13, 16, 10], [20, 17, 15]]
+                key_name_to_save = "Lester Hill 3x3 Key"
+            elif key_choice == "🎲 Auto-Generate Random Valid Key":
+                k_size = st.radio("Key Dimension", [2, 3, 4], horizontal=True, key="gen_dim")
+                if st.button("🎲 Generate Key Now", use_container_width=True):
+                    st.session_state["rand_key"] = generate_valid_key(k_size, 26)
+                if "rand_key" in st.session_state and len(st.session_state["rand_key"]) == k_size:
+                    active_key = st.session_state["rand_key"]
+                    key_name_to_save = f"Generated {k_size}x{k_size} Key"
                 else:
-                    key_dict = {f"{k['key_name']} ({k['dimension']}x{k['dimension']}) - det={k['det_mod26']}": k for k in user_keys}
-                    chosen_k_label = st.selectbox("Choose Key", list(key_dict.keys()))
-                    chosen_k = key_dict[chosen_k_label]
-                    active_key = chosen_k["matrix"]
-                    key_id = chosen_k["id"]
-                    
-            elif key_source == "Generate New Random Key":
-                k_dim = st.selectbox("Key Dimension (n x n)", [2, 3, 4], index=0)
-                if st.button("🎲 Generate Valid Invertible Key", use_container_width=True):
-                    gen_k = generate_valid_key(k_dim, 26)
-                    st.session_state["generated_key"] = gen_k
-                    
-                if "generated_key" in st.session_state and len(st.session_state["generated_key"]) == k_dim:
-                    active_key = st.session_state["generated_key"]
-                    st.write("**Generated Key Matrix:**", np.array(active_key))
-                    k_name = st.text_input("Key Name to Save", f"Generated {k_dim}x{k_dim} Key")
-                    if st.button("💾 Save Key to Keychain"):
-                        is_v, _, diag = check_key_validity(active_key, 26)
-                        new_kid = db.save_key(
-                            user_id, k_name, k_dim, active_key,
-                            diag["inverse_matrix"], diag["det_raw"], diag["det_mod"]
-                        )
-                        st.success("Key saved to your keychain!")
-                        key_id = new_kid
-                        
-            elif key_source == "Manual Key Entry":
-                k_dim = st.selectbox("Dimension", [2, 3, 4], index=0, key="manual_dim")
-                st.caption(f"Enter {k_dim}x{k_dim} integer matrix entries:")
-                mat_input = []
-                for r in range(k_dim):
-                    cols_in = st.columns(k_dim)
-                    row_vals = []
-                    for c in range(k_dim):
-                        val = cols_in[c].number_input(f"K[{r+1},{c+1}]", value=3 if r==c else 2, step=1, key=f"k_{r}_{c}")
-                        row_vals.append(int(val))
-                    mat_input.append(row_vals)
-                    
-                is_v, reason, diag = check_key_validity(mat_input, 26)
-                if is_v:
-                    st.success(f"Key is valid! det(K) = {diag['det_mod']} (coprime to 26).")
-                    active_key = mat_input
-                    if st.button("💾 Save Key to Keychain", key="save_manual_k"):
-                        new_kid = db.save_key(
-                            user_id, f"Custom {k_dim}x{k_dim} Key", k_dim, active_key,
-                            diag["inverse_matrix"], diag["det_raw"], diag["det_mod"]
-                        )
-                        st.success("Key saved!")
-                        key_id = new_kid
-                else:
-                    st.error(reason)
-                    active_key = None
-            
-            # Message Input
-            st.markdown("#### Message")
-            sample_200 = (
+                    active_key = generate_valid_key(k_size, 26)
+                    st.session_state["rand_key"] = active_key
+                    key_name_to_save = f"Generated {k_size}x{k_size} Key"
+            elif key_choice == "✏️ Enter Custom Matrix":
+                c_dim = st.radio("Matrix Dimension", [2, 3], horizontal=True, key="custom_k_dim")
+                custom_mat = []
+                for r in range(c_dim):
+                    cols_in = st.columns(c_dim)
+                    r_vals = []
+                    for c in range(c_dim):
+                        v = cols_in[c].number_input(f"K[{r+1},{c+1}]", value=3 if r==c else 2, step=1, key=f"cust_{r}_{c}")
+                        r_vals.append(int(v))
+                    custom_mat.append(r_vals)
+                active_key = custom_mat
+                key_name_to_save = f"Custom {c_dim}x{c_dim} Key"
+
+            # Key Preview Box
+            is_k_valid, k_reason, k_diag = check_key_validity(active_key, 26)
+            if is_k_valid:
+                k_cols = st.columns([1.2, 1.8])
+                with k_cols[0]:
+                    st.markdown(f"**Key Matrix ($K_{{{len(active_key)}\\times{len(active_key)}}}$):**")
+                    st.write(np.array(active_key))
+                with k_cols[1]:
+                    st.markdown("**Key Mathematical Health:**")
+                    st.markdown(f"- $\\det(K) = {k_diag['det_raw']} \\equiv {k_diag['det_mod']} \\pmod{{26}}$")
+                    st.markdown(f"- $\\gcd({k_diag['det_mod']}, 26) = 1$ ✅ *(Coprime - Invertible!)*")
+                    st.markdown(f"- Inverse of Determinant: **{k_diag['det_inv']}**")
+            else:
+                st.error(f"⚠️ {k_reason}")
+                active_key = None
+
+            # Step 3: Message Text
+            st.markdown("**Step 3: Type Your Message**")
+            sample_text_200 = (
                 "LINEAR ALGEBRA IS THE CORNERSTONE OF MODERN INFORMATION SECURITY AND DATA SYSTEMS. "
                 "THE HILL CIPHER TRANSFORMS BLOCKS OF PLAINTEXT VECTORS VIA INVERTIBLE SQUARE MATRICES OVER Z26. "
                 "THIS DEMO PROVES PERFECT 200 CHARACTER ENCRYPTION AND DECRYPTION."
             )
             
-            if st.button("📝 Insert Sample 200-Character Message (Handbook Requirement)"):
-                st.session_state["msg_input_val"] = sample_200
-                
-            msg_text = st.text_area(
-                "Plaintext Message",
-                value=st.session_state.get("msg_input_val", "ATTACK AT DAWN SECURE COORDINATES"),
-                height=120
+            c_help1, c_help2 = st.columns([1.4, 1])
+            with c_help1:
+                if st.button("✨ Insert Sample 200-Character Message (Handbook Demo)"):
+                    st.session_state["msg_content"] = sample_text_200
+            with c_help2:
+                if st.button("🧹 Clear Input"):
+                    st.session_state["msg_content"] = "ATTACK AT DAWN SECURE COORDINATES"
+                    
+            message_input = st.text_area(
+                "Message text to encrypt",
+                value=st.session_state.get("msg_content", "ATTACK AT DAWN SECURE COORDINATES"),
+                height=110,
+                label_visibility="collapsed"
             )
-            st.caption(f"Character Count: **{len(msg_text)}** characters")
-            
-            # Encrypt and Send
-            if st.button("🔒 Encrypt and Send Message", type="primary", use_container_width=True):
+            st.caption(f"📏 Message length: **{len(message_input)} characters**")
+
+            # Encrypt & Send Button
+            if st.button("🔒 Encrypt & Send Message Now", type="primary", use_container_width=True):
                 if not active_key:
-                    st.error("Please select or generate a valid key matrix first.")
-                elif not other_users:
-                    st.error("No recipient selected.")
+                    st.error("Please pick a valid key matrix first.")
+                elif not chosen_recipient_id:
+                    st.error("Please select a recipient.")
                 else:
                     try:
-                        # Ensure key is stored in DB if not already
-                        if key_id is None:
-                            is_v, _, diag = check_key_validity(active_key, 26)
-                            key_id = db.save_key(
-                                user_id, f"Auto-Saved {len(active_key)}x{len(active_key)} Key",
-                                len(active_key), active_key, diag["inverse_matrix"],
-                                diag["det_raw"], diag["det_mod"]
-                            )
-                            
-                        cipher = HillCipher(active_key)
-                        enc_result = cipher.encrypt(msg_text)
+                        # Auto-save key to DB
+                        saved_key_id = db.save_key(
+                            user_id=user_id,
+                            key_name=key_name_to_save,
+                            dimension=len(active_key),
+                            matrix=active_key,
+                            inverse_matrix=k_diag["inverse_matrix"],
+                            determinant=k_diag["det_raw"],
+                            det_mod26=k_diag["det_mod"]
+                        )
                         
-                        # Store in database - CIPHERTEXT ONLY
+                        # Encrypt
+                        cipher_engine = HillCipher(active_key)
+                        enc_res = cipher_engine.encrypt(message_input)
+                        
+                        # Save to database - STRICT CIPHERTEXT ONLY
                         db.send_message(
                             sender_id=user_id,
-                            receiver_id=receiver_id,
-                            key_id=key_id,
-                            ciphertext=enc_result["ciphertext"],
-                            pad_count=enc_result["pad_count"]
+                            receiver_id=chosen_recipient_id,
+                            key_id=saved_key_id,
+                            ciphertext=enc_res["ciphertext"],
+                            pad_count=enc_res["pad_count"]
                         )
-                        st.success("✅ Message encrypted and stored in database (Ciphertext Only)!")
                         
-                        # Detailed pedagogical breakdown
-                        with st.expander("🔍 Mathematical Encryption Trace (Linear Algebra Steps)", expanded=True):
-                            st.markdown(f"**Sanitized Plaintext:** `{enc_result['padded_plaintext']}` (Padded with {enc_result['pad_count']} 'X')")
-                            st.markdown(f"**Ciphertext:** `{enc_result['ciphertext']}`")
-                            st.markdown(f"**Vector Transformations:** $C_i \\equiv K \\cdot P_i \\pmod{{26}}$")
+                        st.success("🎉 **Message Encrypted & Sent!** Stored in SQLite as CIPHERTEXT ONLY.")
+                        
+                        # Step-by-Step Educational Visualizer
+                        with st.expander("🔍 Show Step-by-Step Linear Algebra Transformation", expanded=True):
+                            st.markdown(f"**1. Cleaned & Padded Plaintext:** `{enc_res['padded_plaintext']}` *(Added {enc_res['pad_count']} 'X' for block alignment)*")
+                            st.markdown(f"**2. Generated Ciphertext:** `{enc_res['ciphertext']}`")
+                            st.markdown("**3. Vector Multiplication Table ($C_i = K \\cdot P_i \\pmod{26}$):**")
                             
-                            trace_sample = enc_result["steps"][:5]
-                            trace_df = pd.DataFrame([
-                                {
+                            step_data = []
+                            for s in enc_res["steps"][:5]:
+                                step_data.append({
                                     "Block": s["block_index"],
-                                    "Plain Chunk": s["plain_chunk"],
-                                    "Plain Vector P": str(s["p_vector"]),
-                                    "Raw Product K*P": str(s["raw_multiplication"]),
-                                    "Cipher Vector C (mod 26)": str(s["c_vector"]),
-                                    "Cipher Chunk": s["cipher_chunk"]
-                                }
-                                for s in trace_sample
-                            ])
-                            st.table(trace_df)
-                            if len(enc_result["steps"]) > 5:
-                                st.caption(f"... plus {len(enc_result['steps']) - 5} more blocks.")
+                                    "Text": s["plain_chunk"],
+                                    "Vector P": str(s["p_vector"]),
+                                    "K × P (Raw)": str(s["raw_multiplication"]),
+                                    "C (mod 26)": str(s["c_vector"]),
+                                    "Cipher": s["cipher_chunk"]
+                                })
+                            st.table(pd.DataFrame(step_data))
+                            if len(enc_res["steps"]) > 5:
+                                st.caption(f"... plus {len(enc_res['steps']) - 5} additional block vectors.")
                     except Exception as e:
-                        st.error(f"Encryption error: {str(e)}")
+                        st.error(f"Encryption failed: {str(e)}")
 
-        # --- INBOX SECTION ---
+        # ---------------- INBOX COLUMN ---------------- #
         with col_inbox:
-            st.subheader("📥 Received Encrypted Messages (Inbox)")
-            st.caption("Database Storage Inspection: **CIPHERTEXT ONLY** is stored in SQLite.")
+            st.markdown(f"### 📥 Inbox for **@{username}**")
+            st.caption("🔒 Database Verification: SQLite stores **CIPHERTEXT ONLY**. Plaintext is never stored.")
             
-            inbox_msgs = db.get_inbox_messages(user_id)
-            if not inbox_msgs:
-                st.info("Your inbox is empty. Send a message from another account to see it here!")
+            inbox_items = db.get_inbox_messages(user_id)
+            
+            if not inbox_items:
+                st.info("📭 Your inbox is currently empty.\n\nSend a message from another user to see it here!")
             else:
-                for msg in inbox_msgs:
-                    with st.expander(f"📩 From: {msg['sender_name']} (@{msg['sender_username']}) | {msg['timestamp']}", expanded=True):
-                        st.markdown(f"**Ciphertext in Database:** `{msg['ciphertext']}`")
-                        st.markdown(f"**Key Used:** {msg['key_name']} ({msg['dimension']}x{msg['dimension']})")
-                        st.markdown(f"**Padding Added:** {msg['pad_count']} characters")
+                for idx, item in enumerate(inbox_items):
+                    with st.container():
+                        st.markdown(f"""
+                        <div class="chat-bubble-received">
+                            <b>📩 From:</b> {item['sender_name']} (<code>@{item['sender_username']}</code>)<br>
+                            <b>🕒 Time:</b> {item['timestamp']} | <b>🔑 Key:</b> {item['key_name']} ({item['dimension']}x{item['dimension']})<br>
+                            <b>🔐 Ciphertext in Database:</b> <code>{item['ciphertext']}</code>
+                        </div>
+                        """, unsafe_allow_html=True)
                         
-                        if st.button("🔓 Decrypt with Matrix Inverse $K^{-1}$", key=f"dec_{msg['id']}"):
+                        col_btn, col_blank = st.columns([1.5, 1])
+                        if col_btn.button(f"🔓 Decrypt This Message (#{item['id']})", key=f"btn_dec_{item['id']}"):
                             try:
-                                cipher = HillCipher(msg["matrix"])
-                                dec_res = cipher.decrypt(msg["ciphertext"])
+                                dec_engine = HillCipher(item["matrix"])
+                                dec_out = dec_engine.decrypt(item["ciphertext"])
                                 
-                                st.markdown("### 📜 Decrypted Plaintext:")
-                                st.success(f"**{dec_res['plaintext']}**")
+                                st.success(f"**Plaintext Decrypted:**\n\n### 💬 `{dec_out['plaintext']}`")
                                 
-                                st.markdown("#### 📐 Mathematical Decryption Steps:")
-                                st.latex(r"P_i \equiv K^{-1} \cdot C_i \pmod{26}")
-                                st.write("**Inverse Matrix $K^{-1} \\pmod{26}$:**")
-                                st.write(np.array(msg["inverse_matrix"]))
-                                
-                                sample_dec_steps = dec_res["steps"][:4]
-                                dec_df = pd.DataFrame([
-                                    {
-                                        "Block": s["block_index"],
-                                        "Cipher Chunk": s["cipher_chunk"],
-                                        "Vector C": str(s["c_vector"]),
-                                        "K^-1 * C (mod 26)": str(s["p_vector"]),
-                                        "Recovered Chunk": s["plain_chunk"]
-                                    }
-                                    for s in sample_dec_steps
-                                ])
-                                st.table(dec_df)
-                                db.mark_message_as_read(msg["id"])
+                                with st.expander("📐 View Decryption Math ($P = K^{-1} \\cdot C \\pmod{26}$)", expanded=False):
+                                    st.write("**Inverse Matrix Used ($K^{-1} \\pmod{26}$):**")
+                                    st.write(np.array(item["inverse_matrix"]))
+                                    
+                                    dec_table = []
+                                    for s in dec_out["steps"][:4]:
+                                        dec_table.append({
+                                            "Block": s["block_index"],
+                                            "Cipher": s["cipher_chunk"],
+                                            "Vector C": str(s["c_vector"]),
+                                            "K⁻¹ × C (mod 26)": str(s["p_vector"]),
+                                            "Recovered Plain": s["plain_chunk"]
+                                        })
+                                    st.table(pd.DataFrame(dec_table))
+                                db.mark_message_as_read(item["id"])
                             except Exception as e:
-                                st.error(f"Decryption failed: {str(e)}")
+                                st.error(f"Decryption error: {str(e)}")
+                        st.markdown("---")
 
 
 # =========================================================================
-# TAB 2: KEY CHECKER & DIAGNOSTIC LAB
+# TAB 2: KEY CHECKER & DIAGNOSTIC LAB (CLEAR & VISUAL)
 # =========================================================================
 with tab_checker:
-    st.subheader("🧮 Interactive Key Checker & Linear Algebra Diagnostic Lab")
+    st.markdown("### 🧮 Linear Algebra Key Diagnostic Lab")
     st.markdown(
         "Handbook Specification: **'Reject keys whose determinant shares a factor with 26 and show why.'**\n\n"
-        "A key matrix $K$ is valid if and only if $\\gcd(\\det(K) \\pmod{26}, 26) = 1$. "
-        "Since $26 = 2 \\times 13$, any matrix whose determinant is even or a multiple of 13 is non-invertible in $\\mathbb{Z}_{26}$."
+        "A key matrix $K$ is invertible if and only if $\\gcd(\\det(K) \\pmod{26}, 26) = 1$. "
+        "Because $26 = 2 \\times 13$, any determinant that is even or a multiple of 13 cannot be inverted."
     )
     
-    st.markdown("#### 1. Choose a Preset Edge Case or Custom Matrix")
-    preset_choice = st.selectbox(
-        "Load Preset Case",
-        [
-            "Custom Input",
-            "Valid 2x2 Key (det=9, coprime to 26)",
-            "REJECTED: 2x2 Even Determinant (det=8, factor 2)",
-            "REJECTED: 2x2 Factor 13 Determinant (det=13, factor 13)",
-            "REJECTED: 2x2 Singular Matrix (det=0)",
-            "Valid 3x3 Key (Lester Hill 1929 Classic)",
-            "Valid 4x4 High-Dimension Key"
-        ]
-    )
+    st.markdown("#### Click Any Test Scenario to Diagnose Instantly:")
+    test_btn_cols = st.columns(5)
     
-    preset_matrices = {
-        "Valid 2x2 Key (det=9, coprime to 26)": [[3, 3], [2, 5]],
-        "REJECTED: 2x2 Even Determinant (det=8, factor 2)": [[2, 4], [1, 6]],
-        "REJECTED: 2x2 Factor 13 Determinant (det=13, factor 13)": [[13, 0], [0, 1]],
-        "REJECTED: 2x2 Singular Matrix (det=0)": [[2, 2], [2, 2]],
-        "Valid 3x3 Key (Lester Hill 1929 Classic)": [[6, 24, 1], [13, 16, 10], [20, 17, 15]],
-        "Valid 4x4 High-Dimension Key": [[3, 12, 8, 14], [20, 11, 5, 11], [11, 6, 21, 8], [22, 21, 20, 2]]
-    }
+    selected_matrix = None
+    preset_title = ""
     
-    if preset_choice != "Custom Input":
-        loaded_mat = preset_matrices[preset_choice]
-        k_size = len(loaded_mat)
+    if test_btn_cols[0].button("🟢 Valid 2x2 Key\n(det=9)", use_container_width=True):
+        st.session_state["diag_mat"] = [[3, 3], [2, 5]]
+        st.session_state["diag_title"] = "Valid 2x2 Matrix"
+    if test_btn_cols[1].button("🔴 Even Det\n(Factor 2 Error)", use_container_width=True):
+        st.session_state["diag_mat"] = [[2, 4], [1, 6]]
+        st.session_state["diag_title"] = "Rejected Matrix: Even Determinant"
+    if test_btn_cols[2].button("🔴 Factor 13 Det\n(Factor 13 Error)", use_container_width=True):
+        st.session_state["diag_mat"] = [[13, 0], [0, 1]]
+        st.session_state["diag_title"] = "Rejected Matrix: Factor 13 Determinant"
+    if test_btn_cols[3].button("🔴 Singular Matrix\n(Det = 0 Error)", use_container_width=True):
+        st.session_state["diag_mat"] = [[2, 2], [2, 2]]
+        st.session_state["diag_title"] = "Rejected Matrix: Zero Determinant"
+    if test_btn_cols[4].button("🟢 Classic 3x3 Key\n(Lester Hill 1929)", use_container_width=True):
+        st.session_state["diag_mat"] = [[6, 24, 1], [13, 16, 10], [20, 17, 15]]
+        st.session_state["diag_title"] = "Valid Lester Hill 3x3 Matrix"
+
+    # Active Matrix
+    cur_mat = st.session_state.get("diag_mat", [[3, 3], [2, 5]])
+    cur_title = st.session_state.get("diag_title", "Valid 2x2 Matrix")
+    
+    st.markdown(f"#### Active Key Under Diagnosis: **{cur_title}**")
+    
+    # Run diagnosis
+    is_valid, reason, diag = check_key_validity(cur_mat, 26)
+    
+    # Scorecard Banner
+    if is_valid:
+        st.markdown(f"""
+        <div style="background: #DCFCE7; border: 2px solid #22C55E; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+            <h3 style="color: #15803D; margin:0;">✅ ACCEPTED: Key is Valid for Secure Encryption</h3>
+            <p style="margin: 0.3rem 0 0 0; color: #166534;">{reason}</p>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        k_size = st.radio("Matrix Dimension", [2, 3, 4], horizontal=True, index=0)
-        loaded_mat = [[1 if i==j else 0 for j in range(k_size)] for i in range(k_size)]
+        st.markdown(f"""
+        <div style="background: #FEE2E2; border: 2px solid #EF4444; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+            <h3 style="color: #B91C1C; margin:0;">❌ REJECTED: Key Cannot Be Used</h3>
+            <p style="margin: 0.3rem 0 0 0; color: #991B1B;">{reason}</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    # 3 Metric Cards
+    m1, m2, m3, m4 = st.columns(4)
+    raw_det = determinant(cur_mat)
+    det_mod = raw_det % 26
+    gcd_val, _, _ = extended_gcd(det_mod, 26)
+    
+    m1.metric("Raw Determinant", raw_det)
+    m2.metric("Determinant mod 26", det_mod)
+    m3.metric("gcd(det, 26)", gcd_val)
+    m4.metric("Invertible?", "YES ✅" if is_valid else "NO ❌")
+
+    # Side by Side Matrix Comparison
+    c_m1, c_m2 = st.columns(2)
+    with c_m1:
+        st.markdown("**Key Matrix ($K$):**")
+        st.write(np.array(cur_mat))
         
-    st.markdown(f"#### 2. Matrix Elements ({k_size}x{k_size})")
-    eval_matrix = []
-    for r in range(k_size):
-        cols = st.columns(k_size)
-        row_vals = []
-        for c in range(k_size):
-            default_val = loaded_mat[r][c] if r < len(loaded_mat) and c < len(loaded_mat[0]) else 0
-            val = cols[c].number_input(f"A[{r+1},{c+1}]", value=default_val, step=1, key=f"diag_{r}_{c}")
-            row_vals.append(int(val))
-        eval_matrix.append(row_vals)
-        
-    if st.button("🧪 Run Mathematical Key Diagnosis", type="primary"):
-        is_valid, reason, diag = check_key_validity(eval_matrix, 26)
-        
-        st.markdown("---")
-        st.markdown("### 📋 Diagnostic Results:")
-        
-        col_res1, col_res2, col_res3 = st.columns(3)
-        raw_det = determinant(eval_matrix)
-        det_mod = raw_det % 26
-        gcd_val, _, _ = extended_gcd(det_mod, 26)
-        
-        col_res1.metric("Raw Determinant det(K)", raw_det)
-        col_res2.metric("Determinant mod 26", det_mod)
-        col_res3.metric("gcd(det mod 26, 26)", gcd_val)
-        
+    with c_m2:
         if is_valid:
-            st.success(f"### ✅ {reason}")
-            det_inv = diag["det_inv"]
-            inv_k = diag["inverse_matrix"]
-            adj_k = adjugate_matrix(eval_matrix)
-            
-            st.markdown("#### 📐 Inversion Derivation Steps:")
-            st.markdown(f"1. **Modular Inverse of Determinant:** $(\\det K) \\cdot x \\equiv 1 \\pmod{{26}} \\implies {det_mod} \\times {det_inv} = {det_mod * det_inv} \\equiv 1 \\pmod{{26}}$.")
-            st.markdown("2. **Adjugate Matrix $\\text{adj}(K)$:**")
-            st.write(np.array(adj_k))
-            st.markdown("3. **Inverse Key Matrix $K^{-1} \\equiv (\\det K)^{-1} \\cdot \\text{adj}(K) \\pmod{26}$:**")
-            st.write(np.array(inv_k))
-            
-            # Identity test verification
-            prod = matrix_multiply(eval_matrix, inv_k, mod=26)
-            st.markdown("4. **Verification $(K \\cdot K^{-1}) \\pmod{26}$:**")
-            st.write(np.array(prod))
-            st.caption("Matches Identity Matrix $I_n$ with zero error.")
+            st.markdown("**Inverse Matrix ($K^{-1} \\pmod{26}$):**")
+            st.write(np.array(diag["inverse_matrix"]))
+            st.caption(f"Computed via Adjugate Formula: $K^{{-1}} \\equiv {diag['det_inv']} \\cdot \\text{{adj}}(K) \\pmod{{26}}$")
         else:
-            st.error(f"### ❌ {reason}")
-            st.markdown("#### 🚫 Why this Key Fails in Linear Algebra:")
-            if det_mod == 0:
-                st.markdown(
-                    "- **Zero Determinant ($det \\equiv 0 \\pmod{26}$):** The linear transformation has a non-trivial null space. "
-                    "Different plaintext blocks are mapped to the exact same ciphertext block. Information is destroyed."
-                )
-            elif 2 in diag.get("factors_shared", []):
-                st.markdown(
-                    "- **Even Determinant (Shares factor 2 with 26):** In modular ring $\\mathbb{Z}_{26}$, numbers sharing a common factor "
-                    "with the modulus are zero-divisors. For example, $2 \\times 13 \\equiv 26 \\equiv 0 \\pmod{26}$. Hence, no number $x$ exists such that $(2k) \\cdot x \\equiv 1 \\pmod{26}$."
-                )
-            elif 13 in diag.get("factors_shared", []):
-                st.markdown(
-                    "- **Multiple of 13 (Shares factor 13 with 26):** $13 \\times 2 \\equiv 26 \\equiv 0 \\pmod{26}$. "
-                    "The determinant has no multiplicative inverse in $\\mathbb{Z}_{26}$."
-                )
+            st.markdown("**Inverse Matrix:**")
+            st.error("Does not exist! Modular inverse $(\\det K)^{-1} \\pmod{26}$ is undefined.")
 
 
 # =========================================================================
-# TAB 3: CRYPTANALYSIS (KNOWN-PLAINTEXT ATTACK DEMO)
+# TAB 3: ATTACK DEMO (HACKER LAB / EAVESDROPPER SIMULATOR)
 # =========================================================================
 with tab_attack:
-    st.subheader("🕵️ Known-Plaintext Attack (Cryptanalysis via Linear Systems)")
+    st.markdown("### 🕵️ Known-Plaintext Attack: Cryptanalysis via Linear Systems")
     st.markdown(
         "Handbook Specification: **'Show a known-plaintext attack on a 2x2 key by solving a linear system.'**\n\n"
-        "If an attacker intercepts ciphertext $C$ and deduces the corresponding plaintext $P$, "
-        "they can formulate a system of linear congruences:\n"
-        "$$C \\equiv K \\cdot P \\pmod{26} \\implies K \\equiv C \\cdot P^{-1} \\pmod{26}$$\n"
-        "This is equivalent to solving $n$ systems of linear equations: $P^T k_i^T \\equiv c_i^T \\pmod{26}$ for each row $i$ of the secret key $K$."
+        "Because Hill Cipher is linear ($C \\equiv K \\cdot P \\pmod{26}$), an eavesdropper who intercepts ciphertext "
+        "and deduces just a few words of plaintext can set up a system of linear equations and recover the entire secret key!"
     )
     
-    st.markdown("---")
-    attack_dim = st.radio("Select Attack Target Dimension", [2, 3], horizontal=True)
+    # Preset scenarios
+    target_dim = st.radio("Choose Target Key Dimension:", [2, 3], horizontal=True, key="atk_target_dim")
     
-    if attack_dim == 2:
-        default_secret = [[3, 3], [2, 5]]
-        default_plain = "HELPME"
+    if target_dim == 2:
+        secret_target = [[3, 3], [2, 5]]
+        plain_sample = "HELPME"
     else:
-        default_secret = [[6, 24, 1], [13, 16, 10], [20, 17, 15]]
-        default_plain = "FRIDAYMORNING"
+        secret_target = [[6, 24, 1], [13, 16, 10], [20, 17, 15]]
+        plain_sample = "FRIDAYMORNING"
+
+    # Transmission Box
+    t_engine = HillCipher(secret_target)
+    intercepted_obj = t_engine.encrypt(plain_sample)
+    
+    box1, box2 = st.columns(2)
+    with box1:
+        st.markdown("**1. Secret Key Alice Used ($K_{secret}$):**")
+        st.write(np.array(secret_target))
+        st.caption("🔒 Eve does NOT know this key!")
+    with box2:
+        st.markdown("**2. Eve's Intercepted Data:**")
+        st.markdown(f"- **Known Plaintext ($P$):** `{plain_sample}`")
+        st.markdown(f"- **Intercepted Ciphertext ($C$):** `{intercepted_obj['ciphertext']}`")
         
-    col_k1, col_k2 = st.columns(2)
-    with col_k1:
-        st.markdown(f"#### 1. Target Secret Key ($K_{{{attack_dim}\\times{attack_dim}}}$)")
-        st.write(np.array(default_secret))
+    st.markdown("---")
+    if st.button("⚡ Run Known-Plaintext Attack (Solve Linear System)", type="primary", use_container_width=True):
+        atk = known_plaintext_attack(plain_sample, intercepted_obj["ciphertext"], n=target_dim, mod=26)
         
-    with col_k2:
-        st.markdown("#### 2. Intercepted Transmission")
-        target_cipher_engine = HillCipher(default_secret)
-        enc_sim = target_cipher_engine.encrypt(default_plain)
-        st.markdown(f"**Known Plaintext ($P$):** `{default_plain}`")
-        st.markdown(f"**Intercepted Ciphertext ($C$):** `{enc_sim['ciphertext']}`")
-        
-    if st.button("🚀 Execute Known-Plaintext Attack (Solve Linear System)", type="primary"):
-        attack_res = known_plaintext_attack(default_plain, enc_sim["ciphertext"], n=attack_dim, mod=26)
-        
-        if attack_res["success"]:
-            st.success("🎉 Key Successfully Recovered by Solving the Linear System!")
+        if atk["success"]:
+            st.markdown("""
+            <div style="background: #DCFCE7; border: 2px solid #22C55E; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                <h3 style="color: #15803D; margin:0;">🎉 KEY CRACKED! Secret Key Recovered with 100% Accuracy</h3>
+            </div>
+            """, unsafe_allow_html=True)
             
-            col_rec1, col_rec2 = st.columns(2)
-            with col_rec1:
-                st.write("**Target Secret Key:**")
-                st.write(np.array(default_secret))
-            with col_rec2:
-                st.write("**Recovered Key Matrix ($K$):**")
-                st.write(np.array(attack_res["recovered_key"]))
+            c_res1, c_res2 = st.columns(2)
+            with c_res1:
+                st.markdown("**Original Secret Key:**")
+                st.write(np.array(secret_target))
+            with c_res2:
+                st.markdown("**Eve's Recovered Key ($K_{cracked}$):**")
+                st.write(np.array(atk["recovered_key"]))
                 
-            st.markdown("### 🔍 Linear Algebra Derivation Breakdown:")
-            
-            st.markdown("#### Step 1: Matrix Formulation")
+            st.markdown("#### 📐 Mathematical Breakdown (How the System was Solved):")
             st.markdown(
-                f"We select {attack_dim} linearly independent column vectors to form invertible matrix $P$ and corresponding matrix $C$:"
+                f"1. **Formulated Linear System:** Grouped {target_dim} plaintext blocks into matrix $P$ and ciphertext blocks into matrix $C$."
             )
-            col_p, col_c = st.columns(2)
-            with col_p:
-                st.write("**Plaintext Matrix $P$:**")
-                st.write(np.array(attack_res["P_matrix"]))
-                det_P = determinant(attack_res["P_matrix"])
-                st.caption(f"det(P) = {det_P} ≡ {det_P % 26} (mod 26). Coprime to 26!")
-            with col_c:
-                st.write("**Ciphertext Matrix $C$:**")
-                st.write(np.array(attack_res["C_matrix"]))
-                
-            st.markdown("#### Step 2: Inverting Plaintext Matrix $P$ Modulo 26")
-            st.latex(r"P^{-1} \equiv (\det P)^{-1} \cdot \text{adj}(P) \pmod{26}")
-            st.write(np.array(attack_res["P_inv"]))
-            
-            st.markdown("#### Step 3: Solving for Secret Key $K$")
+            st.markdown(
+                f"2. **Inverted Plaintext Matrix:** $\\det(P) \\equiv {determinant(atk['P_matrix']) % 26} \\pmod{{26}}$ is coprime to 26. Computed $P^{{-1}} \\pmod{{26}}$."
+            )
             st.latex(r"K \equiv C \cdot P^{-1} \pmod{26}")
-            st.write(np.array(attack_res["recovered_key"]))
-            
-            st.markdown("#### Step 4: Verification Against Intercepted Blocks")
-            st.markdown(
-                f"Computed $K \\cdot P \\pmod{{26}}$: exactly matches intercepted ciphertext matrix $C$. "
-                f"Accuracy: **100% Verified Match**."
-            )
+            st.markdown("3. **Verified:** Multiplied $K_{cracked} \\times P \\pmod{26}$ — exactly matches intercepted ciphertext!")
         else:
-            st.error(f"Attack failed: {attack_res.get('error')}")
+            st.error(f"Attack failed: {atk.get('error')}")
 
 
 # =========================================================================
-# TAB 4: NUMPY VALIDATION SUITE
+# TAB 4: NUMPY VALIDATION SUITE (EASY BENCHMARK TABLE)
 # =========================================================================
 with tab_validate:
-    st.subheader("🔬 Library Validation Suite (Part C2 Rule 2)")
+    st.markdown("### 🔬 NumPy Library Validation Suite")
     st.markdown(
         "Handbook Specification: **'The from-scratch algorithms must be written by the team. "
         "Libraries are used only to validate.'**\n\n"
-        "Here we test our from-scratch matrix operations against `numpy.linalg` and verify that results match exactly."
+        "This table runs our from-scratch matrix operations against Python's official `numpy.linalg` library."
     )
     
-    if st.button("▶️ Run Full Validation Benchmark", type="primary"):
-        val_results = run_comprehensive_validation_suite()
-        val_df = pd.DataFrame([
+    if st.button("▶️ Run Full Validation Benchmark Across All Test Matrices", type="primary"):
+        bench_results = run_comprehensive_validation_suite()
+        df_bench = pd.DataFrame([
             {
-                "Test Case": r["case"],
-                "Matrix": str(r["matrix"]),
-                "Scratch Det": r["scratch_det"],
+                "Test Matrix": r["case"],
+                "Dimensions": f"{len(r['matrix'])}x{len(r['matrix'])}",
+                "From-Scratch Det": r["scratch_det"],
                 "NumPy Det": r["numpy_det"],
-                "Det Match?": "✅ PASSED" if r["det_match"] else "❌ FAILED",
-                "Inversion Status": r["status_inv"],
-                "Inverse Property Verified": "✅ PASSED" if r["inverse_valid"] else "❌ FAILED"
+                "Det Matches?": "✅ EXACT MATCH" if r["det_match"] else "❌ MISMATCH",
+                "Modular Invertibility": r["status_inv"],
+                "Identity Check (K * K⁻¹ = I)": "✅ 100% PASS" if r["inverse_valid"] else "❌ FAIL"
             }
-            for r in val_results
+            for r in bench_results
         ])
-        st.table(val_df)
+        st.table(df_bench)
         st.success("All from-scratch operations verified with zero discrepancy against NumPy!")
 
 
 # =========================================================================
-# TAB 5: LINEAR ALGEBRA CONCEPT MAP
+# TAB 5: CONCEPT MAP (STUDY & VIVA CHEAT SHEET)
 # =========================================================================
 with tab_theory:
-    st.subheader("📖 Linear Algebra Concept Map: 'Where is Linear Algebra used and why?'")
+    st.markdown("### 📖 Linear Algebra Concept Map: 'Where is it used and why?'")
     st.markdown(
         "Complies with JG University Project Handbook Part B3 & C4. "
-        "Every concept has a real job to do in this application."
+        "Every linear algebra concept has a real, indispensable job in this application."
     )
     
-    concept_data = [
+    concepts = [
         {
-            "Linear Algebra Concept": "Matrices & Vectors",
-            "Where it is Used": "Message encoding ($P_i \\in \\mathbb{Z}_{26}^n$) and secret key $K_{n \\times n}$.",
-            "Why it Works": "Letters are mapped to a finite coordinate space. A block of letters forms a vector, representing a point in vector space $\\mathbb{Z}_{26}^n$."
+            "Linear Algebra Concept": "1. Vector Spaces (Z₂₆ⁿ)",
+            "Where is it Used?": "Converting text chunks into coordinate vectors.",
+            "Why does it work?": "Letters A-Z are coordinates in a finite vector space Z₂₆ⁿ. A block of letters is a coordinate point."
         },
         {
-            "Linear Algebra Concept": "Matrix Multiplication",
-            "Where it is Used": "Block encryption $C_i = K \\cdot P_i \\pmod{26}$.",
-            "Why it Works": "Matrix multiplication performs a linear transformation, mixing (diffusing) plaintext characters across all coordinates of the block."
+            "Linear Algebra Concept": "2. Matrix Multiplication",
+            "Where is it Used?": "Encryption transformation: C = K · P (mod 26).",
+            "Why does it work?": "Multiplication performs a linear transformation, mixing (diffusing) all characters across the block."
         },
         {
-            "Linear Algebra Concept": "Determinant & Adjugate",
-            "Where it is Used": "Key validity checker and matrix inversion formula.",
-            "Why it Works": "In modular arithmetic, a matrix is invertible if and only if $\\gcd(\\det(K) \\pmod{26}, 26) = 1$. Adjugate avoids floating-point division."
+            "Linear Algebra Concept": "3. Determinant & Adjugate",
+            "Where is it Used?": "Key validity check and modular matrix inversion.",
+            "Why does it work?": "Key is invertible iff gcd(det K, 26) = 1. Adjugate matrix allows integer-only inversion without float rounding."
         },
         {
-            "Linear Algebra Concept": "Matrix Inverse",
-            "Where it is Used": "Decryption $P_i = K^{-1} \\cdot C_i \\pmod{26}$.",
-            "Why it Works": "The inverse transformation maps ciphertext vectors back to their original unique coordinates without loss of information."
+            "Linear Algebra Concept": "4. Matrix Inverse",
+            "Where is it Used?": "Decryption transformation: P = K⁻¹ · C (mod 26).",
+            "Why does it work?": "The inverse matrix reverses the linear transformation and restores plaintext vectors without data loss."
         },
         {
-            "Linear Algebra Concept": "Systems of Linear Equations",
-            "Where it is Used": "Known-Plaintext Cryptanalysis ($K \\cdot P \\equiv C$).",
-            "Why it Works": "Treating unknown key entries as variables, pairs of known vectors form a linear system solvable via modular matrix inversion ($K = C P^{-1}$)."
+            "Linear Algebra Concept": "5. Systems of Linear Equations",
+            "Where is it Used?": "Known-Plaintext Cryptanalysis (Attack Demo).",
+            "Why does it work?": "Treating unknown key entries as variables, known (P, C) pairs form a linear system solved via K = C · P⁻¹."
         },
         {
-            "Linear Algebra Concept": "Vector Spaces & Null Space",
-            "Where it is Used": "Singular matrix rejection ($det \\equiv 0 \\pmod{26}$).",
-            "Why it Works": "A non-trivial null space ($Null(K) \\neq \\{0\\}$) means distinct messages collapse to the same ciphertext, destroying information."
+            "Linear Algebra Concept": "6. Null Space & Kernel",
+            "Where is it Used?": "Rejecting singular keys (det = 0 mod 26).",
+            "Why does it work?": "A non-trivial null space means distinct plaintext blocks map to the same ciphertext, destroying information."
         }
     ]
-    
-    st.table(pd.DataFrame(concept_data))
+    st.table(pd.DataFrame(concepts))
     
     st.markdown("---")
-    st.markdown("### 🎓 Pedagogical FAQ for Viva Defense")
-    with st.expander("Q1: Why can't a key have an even determinant in mod 26?"):
-        st.write(
-            "Since $26 = 2 \\times 13$, 2 is a zero-divisor in $\\mathbb{Z}_{26}$. "
-            "Any even number multiplied by 13 gives a multiple of 26 ($0 \\pmod{26}$). "
-            "Because an even number has no multiplicative modular inverse, $(\\det K)^{-1}$ does not exist, "
-            "making the matrix non-invertible."
-        )
-    with st.expander("Q2: Why use the Adjugate method instead of Gaussian Elimination with floats?"):
-        st.write(
-            "Modular arithmetic operates on integers modulo 26, not real numbers. Standard floating-point "
-            "division causes rounding errors and has no direct modular meaning. The adjugate matrix uses pure "
-            "integer cofactor multiplications, and dividing by the determinant is replaced by multiplying by $(\\det K)^{-1} \\pmod{26}$."
-        )
-    with st.expander("Q3: How does the Known-Plaintext Attack recover a 2x2 key?"):
-        st.write(
-            "Given two plaintext blocks $p_1, p_2$ and ciphertext blocks $c_1, c_2$: "
-            "we form matrices $P = [p_1 \\mid p_2]$ and $C = [c_1 \\mid c_2]$. "
-            "The equation is $K \\cdot P \\equiv C \\pmod{26}$. If $\\gcd(\\det(P), 26) = 1$, "
-            "we invert $P$ and compute $K \\equiv C \\cdot P^{-1} \\pmod{26}$."
-        )
+    st.markdown("### 🎓 Quick Viva Questions to Impress the Faculty:")
+    with st.expander("Q: Why does an even determinant fail in modulo 26?"):
+        st.write("26 = 2 × 13. Any even number shares factor 2 with 26. In Z₂₆, 2 is a zero-divisor (2 × 13 ≡ 0). Hence, it has no modular inverse, making K⁻¹ impossible to calculate.")
+    with st.expander("Q: Why use the Adjugate method instead of Gaussian Elimination?"):
+        st.write("Gaussian elimination over real numbers produces floats. In modular arithmetic, float division doesn't exist. The Adjugate method operates purely on integers, replacing division with modular multiplication.")
