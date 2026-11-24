@@ -1,7 +1,7 @@
 """
-Hill Cipher Secure Messenger - Premium Modern Web UI
+CipherMatrix - Hill Cipher Secure Messenger
 School of Engineering, JG University | BTech CSE - Linear Algebra Project
-High-End SaaS / Cybersecurity Dashboard Aesthetic
+Refactored & Upgraded Modern UI Dashboard
 """
 import streamlit as st
 import numpy as np
@@ -44,18 +44,18 @@ def get_db():
 db = get_db()
 processor = TextProcessor()
 
-# Session State Initialization
+# Session State Initialization - Preserve all existing keys
 if "user" not in st.session_state or st.session_state.user is None:
     st.session_state.user = db.authenticate_user("alice", "alice123")
 
-# Modern High-End UI Stylesheet (Tailwind / Modern SaaS Design System)
+# Modern High-End UI Stylesheet (Clean, flat-bordered cards, no heavy jumps)
 st.markdown("""
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
-    /* Global Typography & Background */
+    /* Global Typography & Viewport Bounds */
     html, body, [class*="css"] {
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         color: #0F172A;
@@ -64,110 +64,110 @@ st.markdown("""
         background-color: #F8FAFC;
     }
     .block-container {
-        padding-top: 1.5rem !important;
-        padding-bottom: 3rem !important;
-        max-width: 1250px !important;
+        padding-top: 1.2rem !important;
+        padding-bottom: 2.5rem !important;
+        max-width: 1280px !important;
     }
     
-    /* Top Header Hero */
+    /* Compact Hero Banner */
     .hero-container {
-        background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #312E81 100%);
-        border-radius: 16px;
-        padding: 1.8rem 2.2rem;
+        background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #2E1065 100%);
+        border-radius: 14px;
+        padding: 1.3rem 1.8rem;
         color: white;
-        margin-bottom: 1.2rem;
-        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.12);
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 1rem;
+        gap: 0.8rem;
     }
     .hero-title {
-        font-size: 2rem;
+        font-size: 1.75rem;
         font-weight: 800;
         letter-spacing: -0.025em;
         margin: 0;
-        background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-    }
-    .hero-subtitle {
-        font-size: 0.95rem;
-        color: #94A3B8;
-        margin: 0.3rem 0 0 0;
-        font-weight: 400;
-    }
-    .hero-badge-container {
-        display: flex;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-    }
-    .hero-pill {
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(8px);
-        padding: 0.4rem 0.8rem;
-        border-radius: 9999px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: #CBD5E1;
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-    }
-    
-    /* Persona Bar */
-    .persona-card {
-        background: white;
-        border-radius: 14px;
-        padding: 0.9rem 1.4rem;
-        border: 1px solid #E2E8F0;
-        margin-bottom: 1.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    
-    /* Modern Glass Card */
-    .glass-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 14px;
-        padding: 1.4rem;
-        margin-bottom: 1.3rem;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .glass-card:hover {
-        border-color: #CBD5E1;
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
-    }
-    .card-heading {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #0F172A;
-        margin-bottom: 0.8rem;
+        color: #FFFFFF;
         display: flex;
         align-items: center;
         gap: 0.5rem;
     }
+    .hero-subtitle {
+        font-size: 0.88rem;
+        color: #94A3B8;
+        margin: 0.2rem 0 0 0;
+        font-weight: 400;
+    }
+    .hero-badge-container {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    .hero-pill {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 0.3rem 0.65rem;
+        border-radius: 9999px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: #E2E8F0;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
     
-    /* Modern Pill Badges */
+    /* Active Account & Persona Card */
+    .account-card-op {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 0.65rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .account-card-eve {
+        background: #FFF1F2;
+        border: 1px solid #FECDD3;
+        border-radius: 12px;
+        padding: 0.65rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    /* Flat Bordered Cards (Subtle hover without vertical jumps) */
+    .flat-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 1.15rem;
+        margin-bottom: 1rem;
+        transition: border-color 0.15s ease;
+    }
+    .flat-card:hover {
+        border-color: #CBD5E1;
+    }
+    .card-heading {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+    
+    /* Status Badges */
     .status-badge {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.25rem 0.65rem;
+        gap: 0.3rem;
+        padding: 0.2rem 0.55rem;
         border-radius: 9999px;
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         font-weight: 700;
-        letter-spacing: 0.02em;
     }
     .status-success {
         background: #DCFCE7;
@@ -179,143 +179,103 @@ st.markdown("""
         color: #B91C1C;
         border: 1px solid #FCA5A5;
     }
-    .status-primary {
-        background: #EEF2FF;
-        color: #4338CA;
-        border: 1px solid #C7D2FE;
-    }
-    .status-warning {
-        background: #FEF9C3;
-        color: #854D0E;
-        border: 1px solid #FDE047;
+    .status-amber {
+        background: #FEF3C7;
+        color: #B45309;
+        border: 1px solid #FCD34D;
     }
     
-    /* Chat Bubble */
+    /* Chat Bubble Card with Responsive Cipher Wrapping */
     .chat-bubble {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-radius: 12px;
-        padding: 1.1rem;
-        margin-bottom: 1rem;
-        position: relative;
-        transition: all 0.2s ease;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 0.85rem;
+        transition: border-color 0.15s ease;
     }
     .chat-bubble:hover {
-        border-color: #6366F1;
-        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
+        border-color: #94A3B8;
     }
     .cipher-code {
         font-family: 'JetBrains Mono', monospace;
-        background: #F1F5F9;
+        background: #F8FAFC;
         color: #0F172A;
-        padding: 0.4rem 0.7rem;
+        padding: 0.5rem 0.75rem;
         border-radius: 6px;
         font-weight: 600;
-        letter-spacing: 0.05em;
-        display: inline-block;
-        border: 1px solid #CBD5E1;
-        font-size: 0.9rem;
+        letter-spacing: 0.04em;
+        display: block;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        border: 1px solid #E2E8F0;
+        font-size: 0.86rem;
+        line-height: 1.45;
+        margin-top: 0.35rem;
     }
     
-    /* Streamlit Tab Styling Overhaul */
+    /* Tab Styling Overhaul */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
+        gap: 6px;
         background-color: #F1F5F9;
-        padding: 6px;
-        border-radius: 12px;
+        padding: 5px;
+        border-radius: 10px;
         border: 1px solid #E2E8F0;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.2rem;
     }
     .stTabs [data-baseweb="tab"] {
-        height: 42px;
-        border-radius: 8px;
+        height: 38px;
+        border-radius: 6px;
         font-weight: 600;
-        font-size: 0.9rem;
+        font-size: 0.86rem;
         color: #475569;
-        padding: 0 16px;
+        padding: 0 14px;
         border: none !important;
         background-color: transparent;
-        transition: all 0.2s ease;
+        transition: all 0.15s ease;
     }
     .stTabs [aria-selected="true"] {
         background-color: #FFFFFF !important;
         color: #4338CA !important;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     }
     
-    /* Button Overhauls */
+    /* Button Polish */
     div.stButton > button {
         border-radius: 8px;
         font-weight: 600;
-        font-size: 0.88rem;
-        padding: 0.55rem 1rem;
-        transition: all 0.2s ease;
-        border: 1px solid #E2E8F0;
+        font-size: 0.86rem;
+        padding: 0.5rem 0.95rem;
+        border: 1px solid #CBD5E1;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     div.stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
-        border: none;
+        background: #4F46E5;
+        border: 1px solid #4338CA;
         color: white;
-        box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
     }
     div.stButton > button[kind="primary"]:hover {
-        background: linear-gradient(135deg, #4338CA 0%, #4F46E5 100%);
-        box-shadow: 0 6px 10px -1px rgba(79, 70, 229, 0.3);
-        transform: translateY(-1px);
-    }
-    
-    /* Visual Matrix Box */
-    .math-matrix-box {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 1.2rem;
-        text-align: center;
-        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
-    }
-    
-    /* Transformation Steps Pipeline */
-    .pipeline-step {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
-        padding: 0.8rem 1rem;
-        margin-bottom: 0.6rem;
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
-    }
-    .step-number {
-        background: #4F46E5;
-        color: white;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.75rem;
-        font-weight: 700;
-        flex-shrink: 0;
+        background: #4338CA;
+        border-color: #3730A3;
     }
 </style>
 """, unsafe_allow_html=True)
 
 
 # =========================================================================
-# TOP HERO BANNER & PERSONA CONTROLS
+# TOP HERO BANNER & COMPACT PERSONA SWITCHER
 # =========================================================================
 st.markdown("""
 <div class="hero-container">
     <div>
         <h1 class="hero-title">🛡️ CipherMatrix</h1>
-        <p class="hero-subtitle">High-Security Hill Cipher Messaging System • School of Engineering, JG University</p>
+        <p class="hero-subtitle">Hill Cipher Secure Messenger • School of Engineering, JG University (BTech CSE)</p>
     </div>
     <div class="hero-badge-container">
         <div class="hero-pill"><span>🧮</span> Vector Space ℤ₂₆ⁿ</div>
-        <div class="hero-pill"><span>⚡</span> Pure From-Scratch Math</div>
+        <div class="hero-pill"><span>⚡</span> From-Scratch Math</div>
         <div class="hero-pill"><span>🔒</span> SQLite Ciphertext-Only</div>
-        <div class="hero-pill"><span>✅</span> 28/28 Tests Passed</div>
+        <div class="hero-pill"><span>✅</span> 28/28 Unit Tests Passed</div>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -325,34 +285,49 @@ curr_u = st.session_state.user
 curr_name = curr_u['full_name'] if curr_u else "Guest"
 curr_user_id = curr_u['id'] if curr_u else None
 curr_uname = curr_u['username'] if curr_u else "guest"
+is_eve = (curr_uname == "eve")
 
-c_p1, c_p2 = st.columns([1.2, 2.2], gap="medium")
-with c_p1:
-    st.markdown(f"""
-    <div style="background: white; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.7rem;">
-        <div style="background: #4F46E5; color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;">
-            {curr_uname[:1].upper()}
-        </div>
-        <div>
-            <div style="font-size: 0.82rem; color: #64748B; font-weight: 500;">Active Account</div>
-            <div style="font-size: 0.95rem; color: #0F172A; font-weight: 700;">{curr_name}</div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+col_acc, col_switches = st.columns([1.1, 1.9], gap="medium")
 
-with c_p2:
-    st.caption("Switch user to test inter-account transmission:")
-    switch_cols = st.columns(4)
-    if switch_cols[0].button("👩‍💼 Alice (Math)", use_container_width=True, type="primary" if curr_uname=="alice" else "secondary"):
+with col_acc:
+    if is_eve:
+        st.markdown(f"""
+        <div class="account-card-eve">
+            <div style="background: #E11D48; color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem;">
+                E
+            </div>
+            <div>
+                <div style="font-size: 0.74rem; color: #BE123C; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Attacker Mode Active</div>
+                <div style="font-size: 0.92rem; color: #881337; font-weight: 700;">{curr_name}</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.markdown(f"""
+        <div class="account-card-op">
+            <div style="background: #4F46E5; color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem;">
+                {curr_uname[:1].upper()}
+            </div>
+            <div>
+                <div style="font-size: 0.74rem; color: #64748B; font-weight: 600; text-transform: uppercase;">Active Operator</div>
+                <div style="font-size: 0.92rem; color: #0F172A; font-weight: 700;">{curr_name}</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+with col_switches:
+    st.caption("Select Active Identity to Demo Multi-User Transmission:")
+    s_cols = st.columns(4)
+    if s_cols[0].button("👩‍💼 Alice (Math)", use_container_width=True, type="primary" if curr_uname=="alice" else "secondary"):
         st.session_state.user = db.authenticate_user("alice", "alice123")
         st.rerun()
-    if switch_cols[1].button("👨‍💼 Bob (Data)", use_container_width=True, type="primary" if curr_uname=="bob" else "secondary"):
+    if s_cols[1].button("👨‍💼 Bob (Data)", use_container_width=True, type="primary" if curr_uname=="bob" else "secondary"):
         st.session_state.user = db.authenticate_user("bob", "bob123")
         st.rerun()
-    if switch_cols[2].button("👨‍💻 Charlie (Sys)", use_container_width=True, type="primary" if curr_uname=="charlie" else "secondary"):
+    if s_cols[2].button("👨‍💻 Charlie (Sys)", use_container_width=True, type="primary" if curr_uname=="charlie" else "secondary"):
         st.session_state.user = db.authenticate_user("charlie", "charlie123")
         st.rerun()
-    if switch_cols[3].button("🕵️ Eve (Attacker)", use_container_width=True, type="primary" if curr_uname=="eve" else "secondary"):
+    if s_cols[3].button("🕵️ Eve (Attacker)", use_container_width=True, type="primary" if is_eve else "secondary"):
         st.session_state.user = db.authenticate_user("eve", "eve123")
         st.rerun()
 
@@ -360,7 +335,7 @@ st.write("")
 
 
 # =========================================================================
-# APPLICATION TABS
+# APPLICATION NAVIGATION TABS
 # =========================================================================
 tab_chat, tab_lab, tab_kpa, tab_bench, tab_map = st.tabs([
     "💬 Secure Messenger",
@@ -372,33 +347,33 @@ tab_chat, tab_lab, tab_kpa, tab_bench, tab_map = st.tabs([
 
 
 # =========================================================================
-# TAB 1: SECURE MESSENGER (MODERN STUDIO & INBOX)
+# TAB 1: SECURE MESSENGER (STREAMLINED & INTUITIVE)
 # =========================================================================
 with tab_chat:
-    col_studio, col_stream = st.columns([1.15, 0.85], gap="large")
+    col_studio, col_stream = st.columns([1.18, 0.82], gap="large")
     
     # --- MESSAGE COMPOSER STUDIO ---
     with col_studio:
         st.markdown("""
         <div class="card-heading">
-            <span>📤</span> Message Studio (Encryption Engine)
+            <span>📤</span> Message Studio (Block Encryption)
         </div>
         """, unsafe_allow_html=True)
         
-        # 1. Recipient Selector
+        # Card 1: Recipient Selection
         all_reg_users = db.get_all_users()
         other_recipients = [u for u in all_reg_users if u["id"] != curr_user_id]
         recip_dict = {f"{u['full_name']} (@{u['username']})": u["id"] for u in other_recipients}
         
         target_recip_label = st.selectbox(
-            "Recipient",
+            "1. Destination Identity",
             list(recip_dict.keys()),
-            help="Select recipient identity for encrypted delivery."
+            help="Select the authorized user who will receive and decrypt this block transmission."
         )
         target_recip_id = recip_dict[target_recip_label] if recip_dict else None
         
-        # 2. Key Matrix Preset Cards
-        st.markdown("**Encryption Key Matrix ($K$)**")
+        # Card 2: Key Matrix Presets
+        st.markdown("**2. Key Matrix Selection ($K$)**")
         key_mode = st.radio(
             "Matrix Type",
             [
@@ -422,9 +397,15 @@ with tab_chat:
             key_title = "Lester Hill 3×3 Key"
         elif key_mode == "🎲 Random Valid Key Generator":
             g_dim = st.radio("Key Dimension ($n$)", [2, 3, 4], horizontal=True, key="g_dim_choice")
-            if st.button("🎲 Generate Verified Key", use_container_width=True):
+            # Stable State: generate only on initial load, dimension change, or explicit button click
+            if ("rand_matrix_val" not in st.session_state 
+                or len(st.session_state["rand_matrix_val"]) != g_dim):
                 st.session_state["rand_matrix_val"] = generate_valid_key(g_dim, 26)
-            chosen_k_matrix = st.session_state.get("rand_matrix_val", generate_valid_key(g_dim, 26))
+            
+            if st.button("🎲 Generate New Random Key", use_container_width=True):
+                st.session_state["rand_matrix_val"] = generate_valid_key(g_dim, 26)
+                
+            chosen_k_matrix = st.session_state["rand_matrix_val"]
             key_title = f"Random {g_dim}×{g_dim} Key"
         elif key_mode == "✏️ Custom Matrix Input":
             c_dim = st.radio("Dimension", [2, 3], horizontal=True, key="custom_c_dim")
@@ -433,25 +414,25 @@ with tab_chat:
                 cols = st.columns(c_dim)
                 r_entries = []
                 for c in range(c_dim):
-                    default_v = 3 if r==c else 2
+                    default_v = 3 if r == c else 2
                     val = cols[c].number_input(f"K[{r+1},{c+1}]", value=default_v, step=1, key=f"cust_m_{r}_{c}")
                     r_entries.append(int(val))
                 custom_entries.append(r_entries)
             chosen_k_matrix = custom_entries
             key_title = f"Custom {c_dim}×{c_dim} Key"
 
-        # Math Health Indicator Box
+        # Card 3: Algebraic Invertibility Readout
         is_valid_k, k_reason, k_diag = check_key_validity(chosen_k_matrix, 26)
         
         if is_valid_k:
-            box_c1, box_c2 = st.columns([1.1, 1.9])
+            box_c1, box_c2 = st.columns([1.1, 1.9], gap="medium")
             with box_c1:
                 st.caption(f"Matrix $\\mathbf{{K}}_{{{len(chosen_k_matrix)}\\times{len(chosen_k_matrix)}}}$")
                 st.latex(r"K = " + r"\begin{pmatrix}" + r" \\ ".join([" & ".join(map(str, row)) for row in chosen_k_matrix]) + r"\end{pmatrix}")
             with box_c2:
-                st.caption("Algebraic Properties")
+                st.caption("Algebraic Invertibility Verification")
                 st.markdown(f"""
-                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.6rem 0.9rem; font-size: 0.85rem;">
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.65rem 0.95rem; font-size: 0.84rem; line-height: 1.5;">
                     <div>• <b>Determinant:</b> det(K) = {k_diag['det_raw']} ≡ <b>{k_diag['det_mod']}</b> (mod 26)</div>
                     <div>• <b>Coprime Check:</b> gcd({k_diag['det_mod']}, 26) = <b>1</b> <span class="status-badge status-success">Invertible ✅</span></div>
                     <div>• <b>Modular Inverse:</b> (det K)⁻¹ = <b>{k_diag['det_inv']}</b> (mod 26)</div>
@@ -459,21 +440,21 @@ with tab_chat:
                 """, unsafe_allow_html=True)
         else:
             st.markdown(f"""
-            <div style="background: #FEE2E2; border: 1px solid #FCA5A5; border-radius: 8px; padding: 0.7rem; color: #991B1B; font-size: 0.85rem;">
+            <div style="background: #FEE2E2; border: 1px solid #FCA5A5; border-radius: 8px; padding: 0.7rem; color: #991B1B; font-size: 0.84rem;">
                 ❌ <b>Invalid Key:</b> {k_reason}
             </div>
             """, unsafe_allow_html=True)
             chosen_k_matrix = None
 
-        # 3. Message Input Section
-        st.markdown("**Message Payload**")
+        # Card 4: Message Payload & Actions
+        st.markdown("**3. Message Payload**")
         p200 = (
             "LINEAR ALGEBRA IS THE CORNERSTONE OF MODERN INFORMATION SECURITY AND DATA SYSTEMS. "
             "THE HILL CIPHER TRANSFORMS BLOCKS OF PLAINTEXT VECTORS VIA INVERTIBLE SQUARE MATRICES OVER Z26. "
             "THIS DEMO PROVES PERFECT 200 CHARACTER ENCRYPTION AND DECRYPTION."
         )
         
-        btn_m1, btn_m2 = st.columns([1.4, 1])
+        btn_m1, btn_m2 = st.columns([1.5, 1])
         with btn_m1:
             if st.button("📝 Insert 200-Character Message (Handbook Milestone)", use_container_width=True):
                 st.session_state["msg_box_text"] = p200
@@ -484,20 +465,19 @@ with tab_chat:
         user_message_text = st.text_area(
             "Plaintext message input",
             value=st.session_state.get("msg_box_text", "ATTACK AT DAWN SECURE COORDINATES"),
-            height=100,
+            height=95,
             label_visibility="collapsed"
         )
         st.caption(f"Payload Size: **{len(user_message_text)} characters**")
 
-        # 4. Transmit Action
         if st.button("🔒 Encrypt & Transmit to Database", type="primary", use_container_width=True):
             if not chosen_k_matrix:
                 st.error("Please configure a valid key matrix first.")
             elif not target_recip_id:
-                st.error("Please pick a valid recipient.")
+                st.error("Please pick a destination recipient.")
             else:
                 try:
-                    # Save key
+                    # Save key to database
                     k_id_saved = db.save_key(
                         user_id=curr_user_id,
                         key_name=key_title,
@@ -522,15 +502,15 @@ with tab_chat:
                     )
                     
                     st.markdown("""
-                    <div style="background: #DCFCE7; border: 1px solid #86EFAC; border-radius: 8px; padding: 0.8rem; margin: 0.8rem 0; color: #166534; font-weight: 600;">
-                        ✅ Transmission Successful! Encrypted & stored into SQLite database (Ciphertext Only).
+                    <div style="background: #DCFCE7; border: 1px solid #86EFAC; border-radius: 8px; padding: 0.75rem; margin: 0.7rem 0; color: #166534; font-weight: 600; font-size: 0.88rem;">
+                        ✅ Transmission Successful! Stored in SQLite as CIPHERTEXT ONLY.
                     </div>
                     """, unsafe_allow_html=True)
                     
-                    # Visual Transformation Trace
+                    # Compact Mathematical Trace
                     with st.expander("🔍 Interactive Mathematical Trace (Vector Transformations)", expanded=True):
                         st.markdown(f"**Cleaned Plaintext:** `{enc_output['padded_plaintext']}` *(Padded with {enc_output['pad_count']} 'X')*")
-                        st.markdown(f"**Generated Ciphertext:** `{enc_output['ciphertext']}`")
+                        st.markdown(f"**Ciphertext Output:** `{enc_output['ciphertext']}`")
                         
                         st.markdown("**Block Vector Calculations ($C_i \\equiv K \\cdot P_i \\pmod{26}$):**")
                         trace_rows = []
@@ -545,7 +525,7 @@ with tab_chat:
                             })
                         st.table(pd.DataFrame(trace_rows))
                         if len(enc_output["steps"]) > 5:
-                            st.caption(f"... and {len(enc_output['steps']) - 5} more vector blocks.")
+                            st.caption(f"... and {len(enc_output['steps']) - 5} additional block vectors.")
                 except Exception as ex:
                     st.error(f"Transmission failed: {str(ex)}")
 
@@ -553,42 +533,56 @@ with tab_chat:
     with col_stream:
         st.markdown(f"""
         <div class="card-heading">
-            <span>📥</span> Inbox ({curr_name})
+            <span>📥</span> Secure Inbox ({curr_name})
         </div>
         """, unsafe_allow_html=True)
         
         st.markdown("""
-        <div style="background: #F1F5F9; border-radius: 8px; padding: 0.5rem 0.8rem; font-size: 0.78rem; color: #475569; margin-bottom: 1rem; border: 1px solid #E2E8F0;">
-            🛡️ <b>Database Security:</b> Only <code>CIPHERTEXT</code> is written to SQLite disk storage.
+        <div style="background: #F1F5F9; border-radius: 8px; padding: 0.45rem 0.75rem; font-size: 0.76rem; color: #475569; margin-bottom: 0.85rem; border: 1px solid #E2E8F0;">
+            🛡️ <b>Database Security:</b> SQLite disk storage strictly preserves <code>CIPHERTEXT ONLY</code>.
         </div>
         """, unsafe_allow_html=True)
         
         inbox_records = db.get_inbox_messages(curr_user_id)
         
         if not inbox_records:
-            st.markdown("""
-            <div style="text-align: center; padding: 3rem 1rem; color: #94A3B8;">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📭</div>
-                <div style="font-weight: 600; color: #64748B;">Inbox is Empty</div>
-                <div style="font-size: 0.85rem;">Send a message from another account to read it here!</div>
-            </div>
-            """, unsafe_allow_html=True)
+            if is_eve:
+                st.markdown("""
+                <div style="text-align: center; padding: 2.2rem 1rem; color: #94A3B8; background: #FFF1F2; border-radius: 10px; border: 1px dashed #FECDD3;">
+                    <div style="font-size: 2.2rem; margin-bottom: 0.4rem;">🕵️</div>
+                    <div style="font-weight: 700; color: #BE123C; font-size: 0.95rem;">Attacker Mode Active (Eve)</div>
+                    <div style="font-size: 0.82rem; color: #9F1239; margin-top: 0.25rem;">
+                        Eve monitors network transmissions. Switch to <b>Alice</b> or <b>Bob</b> above to send messages, 
+                        or open <b>Tab 3 (Cryptanalysis)</b> to crack the secret key using the Known-Plaintext Attack!
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+            else:
+                st.markdown("""
+                <div style="text-align: center; padding: 2.2rem 1rem; color: #94A3B8; background: #FFFFFF; border-radius: 10px; border: 1px dashed #CBD5E1;">
+                    <div style="font-size: 2.2rem; margin-bottom: 0.4rem;">📭</div>
+                    <div style="font-weight: 700; color: #64748B; font-size: 0.95rem;">Inbox is Empty</div>
+                    <div style="font-size: 0.82rem; color: #94A3B8; margin-top: 0.25rem;">
+                        No messages received yet. Switch to another account above to transmit encrypted text to this user!
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
         else:
             for rec in inbox_records:
                 with st.container():
                     st.markdown(f"""
                     <div class="chat-bubble">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                            <span style="font-weight: 700; color: #0F172A; font-size: 0.95rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                            <span style="font-weight: 700; color: #0F172A; font-size: 0.9rem;">
                                 👤 {rec['sender_name']} <span style="font-weight: 400; color: #64748B;">(@{rec['sender_username']})</span>
                             </span>
-                            <span style="font-size: 0.75rem; color: #94A3B8;">{rec['timestamp']}</span>
+                            <span style="font-size: 0.72rem; color: #94A3B8;">{rec['timestamp']}</span>
                         </div>
-                        <div style="font-size: 0.8rem; color: #64748B; margin-bottom: 0.4rem;">
+                        <div style="font-size: 0.78rem; color: #64748B; margin-bottom: 0.35rem;">
                             Key: <b>{rec['key_name']}</b> ({rec['dimension']}×{rec['dimension']}) • Padding: {rec['pad_count']} char
                         </div>
-                        <div style="margin-top: 0.3rem;">
-                            <span style="font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase;">Encrypted Ciphertext:</span><br>
+                        <div style="margin-top: 0.25rem;">
+                            <span style="font-size: 0.72rem; font-weight: 700; color: #475569; text-transform: uppercase;">Ciphertext Stored:</span>
                             <span class="cipher-code">{rec['ciphertext']}</span>
                         </div>
                     </div>
@@ -600,9 +594,9 @@ with tab_chat:
                             dec_res = dec_sys.decrypt(rec["ciphertext"])
                             
                             st.markdown(f"""
-                            <div style="background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 8px; padding: 0.9rem; margin: 0.6rem 0;">
-                                <div style="font-size: 0.75rem; font-weight: 700; color: #166534; text-transform: uppercase;">Decrypted Plaintext:</div>
-                                <div style="font-size: 1.05rem; font-weight: 700; color: #15803D; margin-top: 0.2rem;">{dec_res['plaintext']}</div>
+                            <div style="background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 8px; padding: 0.8rem; margin: 0.5rem 0;">
+                                <div style="font-size: 0.72rem; font-weight: 700; color: #166534; text-transform: uppercase;">Decrypted Plaintext:</div>
+                                <div style="font-size: 1rem; font-weight: 700; color: #15803D; margin-top: 0.15rem; word-break: break-word;">{dec_res['plaintext']}</div>
                             </div>
                             """, unsafe_allow_html=True)
                             
@@ -627,21 +621,21 @@ with tab_chat:
 
 
 # =========================================================================
-# TAB 2: KEY DIAGNOSTIC LAB (INTERACTIVE & VISUAL)
+# TAB 2: KEY DIAGNOSTIC LAB
 # =========================================================================
 with tab_lab:
     st.markdown("""
     <div class="card-heading">
-        <span>🧮</span> Interactive Linear Algebra Key Diagnostic Lab
+        <span>🧮</span> Key Diagnostic Lab & Modular Determinant Inspector
     </div>
     """, unsafe_allow_html=True)
     st.markdown(
         "Handbook Specification: **'Reject keys whose determinant shares a factor with 26 and show why.'**\n\n"
-        "In the integer ring $\\mathbb{Z}_{26}$, a matrix is invertible if and only if $\\gcd(\\det(K) \\pmod{26}, 26) = 1$. "
-        "Because $26 = 2 \\times 13$, determinants with common factors 2 or 13 cannot be inverted."
+        "In modular arithmetic modulo 26, a key matrix $K$ is invertible if and only if $\\gcd(\\det(K) \\pmod{26}, 26) = 1$. "
+        "Because $26 = 2 \\times 13$, any matrix whose determinant is even or a multiple of 13 cannot be inverted."
     )
     
-    st.markdown("#### Instant Scenario Presets:")
+    st.markdown("#### Click Any Test Scenario to Diagnose Instantly:")
     col_t1, col_t2, col_t3, col_t4, col_t5 = st.columns(5)
     
     if col_t1.button("🟢 Valid 2×2 Key\n(det=9, coprime)", use_container_width=True):
@@ -664,29 +658,29 @@ with tab_lab:
     inspect_name = st.session_state.get("active_diag_name", "Standard Valid 2×2 Matrix")
     
     st.markdown("---")
-    st.markdown(f"#### Analyzing: **{inspect_name}**")
+    st.markdown(f"#### Active Matrix Analysis: **{inspect_name}**")
     
     is_valid_diag, reason_diag, diag_data = check_key_validity(inspect_mat, 26)
     
     # Large Visual Banner
     if is_valid_diag:
         st.markdown(f"""
-        <div style="background: #F0FDF4; border: 2px solid #22C55E; border-radius: 12px; padding: 1.2rem; margin-bottom: 1.2rem;">
-            <div style="display: flex; align-items: center; gap: 0.6rem;">
-                <span style="font-size: 1.5rem;">✅</span>
-                <span style="font-size: 1.25rem; font-weight: 800; color: #15803D;">ACCEPTED: Key is Fully Invertible</span>
+        <div style="background: #F0FDF4; border: 2px solid #22C55E; border-radius: 12px; padding: 1.1rem; margin-bottom: 1.1rem;">
+            <div style="display: flex; align-items: center; gap: 0.55rem;">
+                <span style="font-size: 1.4rem;">✅</span>
+                <span style="font-size: 1.15rem; font-weight: 800; color: #15803D;">ACCEPTED: Key Matrix is Fully Invertible</span>
             </div>
-            <div style="margin-top: 0.5rem; color: #166534; font-size: 0.95rem;">{reason_diag}</div>
+            <div style="margin-top: 0.4rem; color: #166534; font-size: 0.9rem;">{reason_diag}</div>
         </div>
         """, unsafe_allow_html=True)
     else:
         st.markdown(f"""
-        <div style="background: #FEF2F2; border: 2px solid #EF4444; border-radius: 12px; padding: 1.2rem; margin-bottom: 1.2rem;">
-            <div style="display: flex; align-items: center; gap: 0.6rem;">
-                <span style="font-size: 1.5rem;">❌</span>
-                <span style="font-size: 1.25rem; font-weight: 800; color: #B91C1C;">REJECTED: Key Cannot Be Used</span>
+        <div style="background: #FEF2F2; border: 2px solid #EF4444; border-radius: 12px; padding: 1.1rem; margin-bottom: 1.1rem;">
+            <div style="display: flex; align-items: center; gap: 0.55rem;">
+                <span style="font-size: 1.4rem;">❌</span>
+                <span style="font-size: 1.15rem; font-weight: 800; color: #B91C1C;">REJECTED: Key Cannot Be Inverted</span>
             </div>
-            <div style="margin-top: 0.5rem; color: #991B1B; font-size: 0.95rem;">{reason_diag}</div>
+            <div style="margin-top: 0.4rem; color: #991B1B; font-size: 0.9rem;">{reason_diag}</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -704,16 +698,16 @@ with tab_lab:
     # Side-by-side LaTeX Displays
     c_lat1, c_lat2 = st.columns(2)
     with c_lat1:
-        st.markdown("**Original Key Matrix ($K$):**")
+        st.markdown("**Key Matrix ($K$):**")
         st.latex(r"K = " + r"\begin{pmatrix}" + r" \\ ".join([" & ".join(map(str, row)) for row in inspect_mat]) + r"\end{pmatrix}")
     with c_lat2:
         if is_valid_diag:
             st.markdown("**Computed Modular Inverse Matrix ($K^{-1}$):**")
             st.latex(r"K^{-1} = " + r"\begin{pmatrix}" + r" \\ ".join([" & ".join(map(str, row)) for row in diag_data['inverse_matrix']]) + r"\end{pmatrix}")
-            st.caption(f"Verification: $K \\cdot K^{{-1}} \\equiv I_{{{len(inspect_mat)}}} \\pmod{{26}}$ (Zero Error)")
+            st.caption(f"Verification: $K \\cdot K^{{-1}} \\equiv I_{{{len(inspect_mat)}}} \\pmod{{26}}$ (Zero Discrepancy)")
         else:
             st.markdown("**Computed Modular Inverse Matrix ($K^{-1}$):**")
-            st.error("Does not exist! Modular multiplicative inverse (det K)⁻¹ does not exist in ℤ₂₆.")
+            st.error("Does not exist! Modular multiplicative inverse (det K)⁻¹ is undefined in ℤ₂₆.")
 
 
 # =========================================================================
@@ -749,7 +743,7 @@ with tab_kpa:
     with sc1:
         st.markdown("**1. Secret Key Alice Used ($K_{secret}$):**")
         st.latex(r"K = " + r"\begin{pmatrix}" + r" \\ ".join([" & ".join(map(str, row)) for row in target_secret]) + r"\end{pmatrix}")
-        st.caption("🔒 Eve does NOT have access to this key.")
+        st.caption("🔒 Eve does NOT know this key.")
     with sc2:
         st.markdown("**2. Eve's Intercepted Traffic:**")
         st.markdown(f"- **Deducted Plaintext ($P$):** `{plain_intercept}`")
@@ -762,12 +756,12 @@ with tab_kpa:
         
         if crack_result["success"]:
             st.markdown("""
-            <div style="background: #F0FDF4; border: 2px solid #22C55E; border-radius: 12px; padding: 1.2rem; margin: 1.2rem 0;">
-                <div style="display: flex; align-items: center; gap: 0.6rem;">
-                    <span style="font-size: 1.5rem;">🎉</span>
-                    <span style="font-size: 1.25rem; font-weight: 800; color: #15803D;">SUCCESS! Secret Key Cracked via Linear System</span>
+            <div style="background: #F0FDF4; border: 2px solid #22C55E; border-radius: 12px; padding: 1.1rem; margin: 1.1rem 0;">
+                <div style="display: flex; align-items: center; gap: 0.55rem;">
+                    <span style="font-size: 1.4rem;">🎉</span>
+                    <span style="font-size: 1.15rem; font-weight: 800; color: #15803D;">SUCCESS! Secret Key Cracked via Linear System</span>
                 </div>
-                <div style="margin-top: 0.4rem; color: #166534; font-weight: 600;">
+                <div style="margin-top: 0.35rem; color: #166534; font-weight: 600; font-size: 0.88rem;">
                     Eve recovered the exact secret key matrix with 100% mathematical accuracy.
                 </div>
             </div>
@@ -775,7 +769,7 @@ with tab_kpa:
             
             res_col1, res_col2 = st.columns(2)
             with res_col1:
-                st.markdown("**Original Secret Key ($K$):**")
+                st.markdown("**Original Secret Key ($K_{secret}$):**")
                 st.latex(r"K_{secret} = " + r"\begin{pmatrix}" + r" \\ ".join([" & ".join(map(str, row)) for row in target_secret]) + r"\end{pmatrix}")
             with res_col2:
                 st.markdown("**Eve's Cracked Key ($K_{recovered}$):**")
