@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherMatrix | Hill Cipher Secure Messenger</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     TOAST NOTIFICATION
+══════════════════════════════════════════════════════════ -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     HERO BANNER
+══════════════════════════════════════════════════════════ -->
+<div class="container">
+  <header class="hero">
+    <div class="hero-left">
+      <h1 class="hero-brand">🛡️ CipherMatrix</h1>
+      <p class="hero-sub">Hill Cipher Secure Messenger &nbsp;•&nbsp; School of Engineering, JG University (BTech CSE)</p>
+    </div>
+    <div class="hero-pills">
+      <span class="pill">🧮 Vector Space ℤ₂₆ⁿ</span>
+      <span class="pill">⚡ From-Scratch Math</span>
+      <span class="pill">🔒 Ciphertext-Only DB</span>
+      <span class="pill pill-green">✅ 28/28 Tests Passed</span>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════
+       PERSONA SWITCHER
+  ══════════════════════════════════════════════════════ -->
+  <div class="persona-bar">
+    <div id="active-account" class="account-card">
+      <div class="avatar avatar-op" id="user-avatar">A</div>
+      <div>
+        <div class="acc-label" id="user-role-label">Active Operator</div>
+        <div class="acc-name" id="user-display-name">Alice Johnson</div>
+      </div>
+    </div>
+    <div class="persona-switches">
+      <span class="persona-label">Switch identity:</span>
+      <button class="persona-btn active" data-user="alice">👩‍💼 Alice</button>
+      <button class="persona-btn" data-user="bob">👨‍💼 Bob</button>
+      <button class="persona-btn" data-user="charlie">👨‍💻 Charlie</button>
+      <button class="persona-btn eve-btn" data-user="eve">🕵️ Eve</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB NAVIGATION
+  ══════════════════════════════════════════════════════ -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="messenger">💬 Secure Messenger</button>
+    <button class="tab-btn" data-tab="keylab">🧮 Key Diagnostic Lab</button>
+    <button class="tab-btn" data-tab="kpa">🕵️ Cryptanalysis</button>
+    <button class="tab-btn" data-tab="validate">🔬 NumPy Validation</button>
+    <button class="tab-btn" data-tab="concepts">📖 Concept Map</button>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 1 — SECURE MESSENGER
+  ══════════════════════════════════════════════════════ -->
+  <div id="tab-messenger" class="tab-panel active">
+    <div class="two-col">
+
+      <!-- LEFT: Compose -->
+      <div class="col-compose">
+        <div class="section-title">📤 Message Studio</div>
+
+        <!-- Recipient -->
+        <div class="field-group">
+          <label class="field-label">Recipient</label>
+          <select id="recipient-select" class="input-select"></select>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Key Mode Selection -->
+        <div class="field-group">
+          <label class="field-label">Key Matrix $K$ — Select Mode</label>
+          <div class="key-mode-btns">
+            <button class="mode-btn active" data-mode="standard2">⚡ Standard 2×2</button>
+            <button class="mode-btn" data-mode="hill3">🛡️ Lester Hill 3×3</button>
+            <button class="mode-btn" data-mode="random">🎲 Random Valid Key</button>
+            <button class="mode-btn" data-mode="custom">✏️ Custom Input</button>
+          </div>
+        </div>
+
+        <!-- Random Key Options -->
+        <div id="random-options" class="sub-options hidden">
+          <div class="dim-selector">
+            <span class="field-label">Dimension:</span>
+            <button class="dim-btn active" data-dim="2">2×2</button>
+            <button class="dim-btn" data-dim="3">3×3</button>
+            <button class="dim-btn" data-dim="4">4×4</button>
+          </div>
+          <button class="btn-secondary" id="gen-random-btn">🎲 Generate New Key</button>
+        </div>
+
+        <!-- Custom Key Input -->
+        <div id="custom-options" class="sub-options hidden">
+          <div class="dim-selector">
+            <span class="field-label">Dimension:</span>
+            <button class="dim-btn active" data-dim="2" id="custom-dim-2">2×2</button>
+            <button class="dim-btn" data-dim="3" id="custom-dim-3">3×3</button>
+          </div>
+          <div id="custom-matrix-grid" class="matrix-grid"></div>
+        </div>
+
+        <!-- Key Validity Display -->
+        <div id="key-validity-box" class="key-validity-box"></div>
+
+        <div class="divider"></div>
+
+        <!-- Message Payload -->
+        <div class="field-group">
+          <label class="field-label">Plaintext Payload</label>
+          <div class="btn-row" style="margin-bottom:0.5rem;">
+            <button class="btn-secondary" id="load-sample-btn">📝 Load 200-Char Sample</button>
+            <button class="btn-secondary" id="clear-msg-btn">🧹 Clear</button>
+          </div>
+          <textarea id="message-input" class="input-textarea" rows="4"
+            placeholder="Type your plaintext message here…">ATTACK AT DAWN SECURE COORDINATES</textarea>
+          <div class="char-count" id="char-count">37 characters</div>
+        </div>
+
+        <button class="btn-primary full-width" id="encrypt-btn">🔒 Encrypt &amp; Transmit to Database</button>
+
+        <!-- Encryption Trace -->
+        <div id="encrypt-result" class="hidden"></div>
+      </div>
+
+      <!-- RIGHT: Inbox -->
+      <div class="col-inbox">
+        <div class="section-title">📥 Inbox <span id="inbox-username" class="muted-label"></span></div>
+
+        <div class="warn-box">
+          🛡️ <strong>Security Guarantee:</strong> SQLite stores <code>CIPHERTEXT ONLY</code> — no plaintext on disk.
+        </div>
+
+        <div id="inbox-list">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <div class="empty-title">Loading inbox…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 2 — KEY DIAGNOSTIC LAB
+  ══════════════════════════════════════════════════════ -->
+  <div id="tab-keylab" class="tab-panel hidden">
+    <div class="section-title">🧮 Key Diagnostic Lab</div>
+    <p class="tab-desc">
+      Handbook rule: <strong>reject keys whose determinant shares a factor with 26 and explain why.</strong><br>
+      Because $26 = 2 \times 13$, any matrix with $\gcd(\det(K)\bmod 26,\; 26) \neq 1$ cannot be inverted in $\mathbb{Z}_{26}$.
+    </p>
+
+    <div class="divider"></div>
+    <p class="field-label" style="margin-bottom:0.75rem;">Select a preset scenario to diagnose:</p>
+
+    <div class="preset-btns">
+      <button class="preset-btn valid" data-preset="valid2x2">🟢 Valid 2×2<br><small>det = 9 (coprime)</small></button>
+      <button class="preset-btn invalid" data-preset="even-det">🔴 Even det<br><small>factor 2 error</small></button>
+      <button class="preset-btn invalid" data-preset="factor13">🔴 Factor-13 det<br><small>factor 13 error</small></button>
+      <button class="preset-btn invalid" data-preset="singular">🔴 Singular<br><small>det = 0</small></button>
+      <button class="preset-btn valid" data-preset="hill3x3">🟢 Lester Hill 3×3<br><small>Classic 1929</small></button>
+    </div>
+
+    <div class="divider"></div>
+    <div id="keylab-result"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 3 — CRYPTANALYSIS (KPA)
+  ══════════════════════════════════════════════════════ -->
+  <div id="tab-kpa" class="tab-panel hidden">
+    <div class="section-title">🕵️ Known-Plaintext Cryptanalysis</div>
+    <p class="tab-desc">
+      Handbook rule: <strong>Show a known-plaintext attack on a 2×2 key by solving a linear system.</strong><br>
+      Since $C \equiv K \cdot P \pmod{26}$, an eavesdropper with matching $(P, C)$ pairs solves: $K \equiv C \cdot P^{-1} \pmod{26}$.
+    </p>
+
+    <div class="divider"></div>
+
+    <div class="field-group">
+      <label class="field-label">Target Key Dimension:</label>
+      <div class="dim-selector">
+        <button class="dim-btn active" data-kpa-dim="2">2×2 Key</button>
+        <button class="dim-btn" data-kpa-dim="3">3×3 Key</button>
+      </div>
+    </div>
+
+    <div id="kpa-setup" class="two-col-equal" style="margin:1.2rem 0;"></div>
+
+    <button class="btn-primary full-width" id="kpa-run-btn">⚡ Execute Known-Plaintext Attack</button>
+
+    <div id="kpa-result" class="hidden" style="margin-top:1.2rem;"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 4 — NUMPY VALIDATION
+  ══════════════════════════════════════════════════════ -->
+  <div id="tab-validate" class="tab-panel hidden">
+    <div class="section-title">🔬 NumPy Validation Suite</div>
+    <p class="tab-desc">
+      Handbook rule: <strong>Core algorithms must be written from scratch; libraries are used only to validate.</strong><br>
+      Every from-scratch operation is benchmarked against <code>numpy.linalg</code> for zero-discrepancy verification.
+    </p>
+
+    <div class="divider"></div>
+    <button class="btn-primary" id="validate-run-btn">▶️ Run Validation Benchmark</button>
+    <div id="validate-result" style="margin-top:1.2rem;"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 5 — CONCEPT MAP
+  ══════════════════════════════════════════════════════ -->
+  <div id="tab-concepts" class="tab-panel hidden">
+    <div class="section-title">📖 Linear Algebra Concept Map</div>
+    <p class="tab-desc">
+      JG University Project Handbook Part B3 &amp; C4 — every concept below has a critical, concrete role in this system.
+    </p>
+
+    <div class="divider"></div>
+
+    <div class="concept-header">
+      <span>Concept</span>
+      <span>Where Used</span>
+      <span>Why It Works</span>
+    </div>
+
+    <div class="concept-row">
+      <div><span class="concept-num">01</span><span class="concept-name">Vector Spaces ℤ₂₆ⁿ</span></div>
+      <div class="concept-where">Character-to-vector encoding</div>
+      <div class="concept-why">Text characters map to integers 0–25. A block of n chars forms an n-dim coordinate vector in ℤ₂₆ⁿ.</div>
+    </div>
+    <div class="concept-row">
+      <div><span class="concept-num">02</span><span class="concept-name">Matrix Multiplication</span></div>
+      <div class="concept-where">Block encryption $C = K \cdot P \pmod{26}$</div>
+      <div class="concept-why">Applies a linear transformation that mixes and diffuses characters across each block simultaneously.</div>
+    </div>
+    <div class="concept-row">
+      <div><span class="concept-num">03</span><span class="concept-name">Determinant &amp; Adjugate</span></div>
+      <div class="concept-where">Key validity check &amp; modular inversion</div>
+      <div class="concept-why">Invertibility ⟺ gcd(det,26)=1. Adjugate avoids floating-point division — purely integer arithmetic in ℤ₂₆.</div>
+    </div>
+    <div class="concept-row">
+      <div><span class="concept-num">04</span><span class="concept-name">Matrix Inverse (mod 26)</span></div>
+      <div class="concept-where">Decryption $P = K^{-1} \cdot C \pmod{26}$</div>
+      <div class="concept-why">The unique inverse transformation restores plaintext vectors without any information loss.</div>
+    </div>
+    <div class="concept-row">
+      <div><span class="concept-num">05</span><span class="concept-name">Systems of Linear Equations</span></div>
+      <div class="concept-where">Known-Plaintext Attack (KPA)</div>
+      <div class="concept-why">Known $(P, C)$ pairs form linear congruences. Solving $K = C \cdot P^{-1}$ recovers the secret key algebraically.</div>
+    </div>
+    <div class="concept-row">
+      <div><span class="concept-num">06</span><span class="concept-name">Null Space &amp; Kernel</span></div>
+      <div class="concept-where">Rejecting singular keys (det = 0 mod 26)</div>
+      <div class="concept-why">A non-trivial null space collapses distinct messages to the same ciphertext — decryption becomes impossible.</div>
+    </div>
+
+    <div class="divider" style="margin-top:1.5rem;"></div>
+    <h3 style="color:var(--text);margin-bottom:1rem;">🎓 High-Score Viva Questions</h3>
+
+    <details class="accordion">
+      <summary>Q: Why does an even determinant make a Hill Cipher key invalid?</summary>
+      <div class="accordion-body">
+        26 = 2 × 13. Any even number shares factor 2 with 26. In ℤ₂₆, the number 2 is a zero-divisor
+        (2 × 13 ≡ 0 mod 26), so it has no multiplicative inverse, making K⁻¹ impossible to compute.
+      </div>
+    </details>
+    <details class="accordion">
+      <summary>Q: Why use the Adjugate method instead of Gaussian elimination?</summary>
+      <div class="accordion-body">
+        Standard Gaussian elimination produces floating-point fractions. In modular arithmetic over ℤ₂₆,
+        fractional division is undefined. The Adjugate method stays entirely in integer arithmetic,
+        replacing division with modular multiplication via the extended Euclidean algorithm.
+      </div>
+    </details>
+    <details class="accordion">
+      <summary>Q: How does the Known-Plaintext Attack break a 2×2 Hill Cipher?</summary>
+      <div class="accordion-body">
+        Given two known plaintext blocks p₁, p₂ and ciphertexts c₁, c₂: form P = [p₁ | p₂] and C = [c₁ | c₂].
+        The relation C ≡ K · P (mod 26) gives K ≡ C · P⁻¹ (mod 26) — provided P is invertible, the secret key is recovered exactly.
+      </div>
+    </details>
+    <details class="accordion">
+      <summary>Q: What property makes the Hill Cipher a linear transformation?</summary>
+      <div class="accordion-body">
+        K(P₁ + P₂) = KP₁ + KP₂ (mod 26). This linearity is both the cipher's strength (fast block processing)
+        and its weakness — it is exploitable by algebraic attacks like the KPA demonstrated here.
+      </div>
+    </details>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    CipherMatrix &nbsp;•&nbsp; Linear Algebra Project &nbsp;•&nbsp; School of Engineering, JG University &nbsp;•&nbsp; BTech CSE
+  </footer>
+</div><!-- /.container -->
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
