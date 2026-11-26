@@ -500,7 +500,7 @@ with col_acc:
     if is_eve:
         st.markdown(f"""
         <div class="account-card-eve">
-          <div class="avatar avatar-eve">E</div>
+          <div class="avatar avatar-eve">M</div>
           <div>
             <div class="acc-label-eve">⚠ Attacker Mode</div>
             <div class="acc-name-eve">{curr_name}</div>

@@ -293,10 +293,10 @@ The test suite consists of 28 automated tests executed via `pytest`, achieving *
 
 | Role | Member Name | Core Responsibilities | Key Deliverables |
 |---|---|---|---|
-| **Math Lead** | Alice Alston | From-scratch core matrix algorithms, cofactor & adjugate derivation, modular inverse, validation against NumPy. | `math_engine/core_matrix.py`, `math_engine/validation.py`, hand-solved 3x3 proof. |
-| **Data Lead** | Bob Builder | Database schema design, SQLite DAO, key storage, ciphertext-only enforcement, seed scripts. | `db/schema.sql`, `db/database.py`, `db/seed.py`. |
-| **Systems Lead** | Charlie Clark | Custom Hash Map data structure, text processing & vector chunking, Streamlit UI integration. | `ds/hash_map.py`, `ds/text_processor.py`, `app/main.py`. |
-| **Documentation & QA Lead** | Eve Eavesdropper | Unit test suite (`pytest`), Known-plaintext attack module, final report, viva defense guide. | `math_engine/linear_systems.py`, `tests/`, `README.md`, `REPORT.md`. |
+| **Math Lead** | Harsh | From-scratch core matrix algorithms, cofactor & adjugate derivation, modular inverse, validation against NumPy. | `math_engine/core_matrix.py`, `math_engine/validation.py`, hand-solved 3x3 proof. |
+| **Data Lead** | Archit | Database schema design, SQLite DAO, key storage, ciphertext-only enforcement, seed scripts. | `db/schema.sql`, `db/database.py`, `db/seed.py`. |
+| **Systems Lead** | Meet | Custom Hash Map data structure, text processing & vector chunking, Flask UI integration. | `ds/hash_map.py`, `ds/text_processor.py`, `app/flask_app.py`. |
+| **Documentation & QA Lead** | Minhal | Unit test suite (`pytest`), Known-plaintext attack module, final report, viva defense guide. | `math_engine/linear_systems.py`, `tests/`, `README.md`, `REPORT.md`. |
 
 ---
 

@@ -76,7 +76,7 @@ pip install numpy streamlit pytest pandas
 ```
 
 ### 3. Initialize & Seed Database
-Run the seed script to create initial accounts (`alice`, `bob`, `charlie`, `eve`), valid key matrices, and sample encrypted messages:
+Run the seed script to create initial accounts (`harsh`, `archit`, `meet`, `minhal`), valid key matrices, and sample encrypted messages:
 ```bash
 python db/seed.py
 ```
@@ -99,7 +99,7 @@ Then open your browser at `http://localhost:8501`.
 ## 🖥️ Application Walkthrough
 
 ### 💬 Tab 1: Secure Messenger
-- **Login / Register:** Quick 1-click login as Alice (Math Lead) or Bob (Data Lead).
+- **Login / Register:** Quick 1-click login as Harsh (Math Lead) or Archit (Data Lead).
 - **Compose & Encrypt:** Select recipient, choose key dimension ($2 \times 2, 3 \times 3, 4 \times 4$) or generate a valid key, insert sample 200-character message, and view live block-by-block vector multiplication $C_i \equiv K \cdot P_i \pmod{26}$.
 - **Inbox & Decryption:** Inspect received messages. Notice that the database stores **CIPHERTEXT ONLY**. Click "Decrypt" to invoke $K^{-1} \pmod{26}$ and view mathematical trace.
 
@@ -134,7 +134,7 @@ Then open your browser at `http://localhost:8501`.
 
 ## 👥 Team Roles (JG University Handbook Part B4)
 
-- **Alice Alston (Math Lead):** From-scratch linear algebra algorithms, cofactor expansions, modular inverses, and library validation.
-- **Bob Builder (Data Lead):** SQLite schema, DAO implementation, ciphertext-only enforcement, and seed scripts.
-- **Charlie Clark (Systems Lead):** Custom Hash Map data structure, text processing/padding, and Streamlit user interface.
-- **Eve Eavesdropper (Documentation & QA Lead):** Test suite design, Known-Plaintext Attack module, and final project report.
+- **Harsh (Math Lead):** From-scratch linear algebra algorithms, cofactor expansions, modular inverses, and library validation.
+- **Archit (Data Lead):** SQLite schema, DAO implementation, ciphertext-only enforcement, and seed scripts.
+- **Meet (Systems Lead):** Custom Hash Map data structure, text processing/padding, and Flask user interface.
+- **Minhal (Documentation & QA Lead):** Test suite design, Known-Plaintext Attack module, and final project report.

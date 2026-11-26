@@ -42,23 +42,29 @@ def safe_json(obj):
     return obj
 
 
+def _get_valid_session_user():
+    """Return the current session user if still valid in DB, else default to harsh."""
+    user = session.get("user")
+    if user and user.get("id"):
+        db_user = db.get_user_by_id(user["id"])
+        if db_user and db_user.get("username") == user.get("username"):
+            return user
+    u = db.authenticate_user("harsh", "harsh123")
+    session["user"] = safe_json(u)
+    return session["user"]
+
+
 # ── Page Route ───────────────────────────────────────────────────────────────
 @app.route("/")
 def index():
-    if "user" not in session:
-        u = db.authenticate_user("harsh", "harsh123")
-        session["user"] = safe_json(u)
+    _get_valid_session_user()
     return render_template("index.html")
 
 
 # ── Auth / User APIs ──────────────────────────────────────────────────────────
 @app.route("/api/current-user")
 def current_user_api():
-    user = session.get("user")
-    if not user:
-        user = db.authenticate_user("harsh", "harsh123")
-        session["user"] = safe_json(user)
-    return jsonify(safe_json(session["user"]))
+    return jsonify(safe_json(_get_valid_session_user()))
 
 
 @app.route("/api/switch-user", methods=["POST"])
@@ -112,7 +118,7 @@ def generate_key():
 # ── Messaging APIs ────────────────────────────────────────────────────────────
 @app.route("/api/encrypt", methods=["POST"])
 def encrypt_msg():
-    user = session.get("user")
+    user = _get_valid_session_user()
     if not user:
         return jsonify({"error": "Not authenticated"}), 401
 
@@ -170,7 +176,7 @@ def encrypt_msg():
 
 @app.route("/api/inbox")
 def inbox():
-    user = session.get("user")
+    user = _get_valid_session_user()
     if not user:
         return jsonify([])
     messages = db.get_inbox_messages(user["id"])
