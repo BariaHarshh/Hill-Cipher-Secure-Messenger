@@ -154,3 +154,5 @@ Then open your browser at `http://127.0.0.1:5000`.
 - **Archit (Data Lead):** SQLite schema, DAO implementation, ciphertext-only enforcement, and seed scripts.
 - **Meet (Systems Lead):** Custom Hash Map data structure, text processing/padding, and Flask user interface.
 - **Minhal (Documentation & QA Lead):** Test suite design, Known-Plaintext Attack module, and final project report.
+#   H i l l - C i p h e r - S e c u r e - M e s s e n g e r  
+ 
