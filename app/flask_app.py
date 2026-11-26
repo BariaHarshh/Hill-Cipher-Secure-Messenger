@@ -189,9 +189,16 @@ def decrypt_msg():
     matrix     = data.get("matrix")
     ciphertext = data.get("ciphertext")
     msg_id     = data.get("msg_id")
+    pad_count  = int(data.get("pad_count", 0) or 0)
 
     cipher = HillCipher(matrix)
     dec    = cipher.decrypt(ciphertext)
+
+    raw_plaintext = dec["plaintext"]
+    if pad_count > 0 and len(raw_plaintext) >= pad_count:
+        unpadded_plaintext = raw_plaintext[:-pad_count]
+    else:
+        unpadded_plaintext = raw_plaintext
 
     if msg_id:
         db.mark_message_as_read(msg_id)
@@ -207,7 +214,13 @@ def decrypt_msg():
         for s in dec["steps"][:4]
     ]
 
-    return jsonify(safe_json({"success": True, "plaintext": dec["plaintext"], "steps": steps}))
+    return jsonify(safe_json({
+        "success": True,
+        "plaintext": raw_plaintext,
+        "unpadded_plaintext": unpadded_plaintext,
+        "pad_count": pad_count,
+        "steps": steps,
+    }))
 
 
 # ── Cryptanalysis API ─────────────────────────────────────────────────────────

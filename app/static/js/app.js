@@ -361,6 +361,7 @@ async function loadInbox() {
       <div class="cipher-label">Ciphertext</div>
       <span class="cipher-block">${m.ciphertext}</span>
       <button class="decrypt-btn" data-id="${m.id}"
+        data-pad="${m.pad_count || 0}"
         data-ct="${encodeURIComponent(m.ciphertext)}"
         data-mat="${encodeURIComponent(JSON.stringify(m.matrix))}">🔓 Decrypt</button>
       <div id="dec-${m.id}"></div>
@@ -373,6 +374,7 @@ async function loadInbox() {
         matrix: JSON.parse(decodeURIComponent(btn.dataset.mat)),
         ciphertext: decodeURIComponent(btn.dataset.ct),
         msg_id: id,
+        pad_count: +(btn.dataset.pad || 0),
       });
       const r = el(`dec-${id}`);
       if (d.error) { r.innerHTML = `<div class="error-box fade-in">❌ ${d.error}</div>`; return; }
@@ -385,9 +387,14 @@ async function loadInbox() {
             <td>${JSON.stringify(s.c_vector)}</td><td>${JSON.stringify(s.p_vector)}</td><td><code>${s.plain_chunk}</code></td></tr>`).join("")}
           </tbody></table></div>`;
       }
+      const displayPlain = d.unpadded_plaintext || d.plaintext;
+      const padNote = d.pad_count > 0
+        ? `<div style="font-size:0.74rem;opacity:0.8;margin-top:0.35rem;">Raw block output: <code>${d.plaintext}</code> (${d.pad_count} padding 'X' removed)</div>`
+        : "";
       r.innerHTML = `<div class="success-box fade-in" style="margin-top:0.5rem;">
-        <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Decrypted</div>
-        <div style="font-size:1rem;font-weight:700;word-break:break-word;">${d.plaintext}</div>
+        <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Decrypted Plaintext</div>
+        <div style="font-size:1rem;font-weight:700;word-break:break-word;">${displayPlain}</div>
+        ${padNote}
       </div>${steps}`;
     });
   });
