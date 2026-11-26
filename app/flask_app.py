@@ -46,7 +46,7 @@ def safe_json(obj):
 @app.route("/")
 def index():
     if "user" not in session:
-        u = db.authenticate_user("alice", "alice123")
+        u = db.authenticate_user("harsh", "harsh123")
         session["user"] = safe_json(u)
     return render_template("index.html")
 
@@ -56,7 +56,7 @@ def index():
 def current_user_api():
     user = session.get("user")
     if not user:
-        user = db.authenticate_user("alice", "alice123")
+        user = db.authenticate_user("harsh", "harsh123")
         session["user"] = safe_json(user)
     return jsonify(safe_json(session["user"]))
 
@@ -64,9 +64,9 @@ def current_user_api():
 @app.route("/api/switch-user", methods=["POST"])
 def switch_user():
     data = request.get_json()
-    uname = data.get("username", "alice")
-    pw_map = {"alice": "alice123", "bob": "bob123",
-              "charlie": "charlie123", "eve": "eve123"}
+    uname = data.get("username", "harsh")
+    pw_map = {"harsh": "harsh123", "archit": "archit123",
+              "meet": "meet123", "minhal": "minhal123"}
     pw = pw_map.get(uname)
     if not pw:
         return jsonify({"success": False, "error": "Unknown user"}), 400

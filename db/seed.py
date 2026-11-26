@@ -16,12 +16,12 @@ from math_engine.hill_cipher import HillCipher
 def seed_database():
     db = Database()
     
-    # 1. Create Users: Alice, Bob, Charlie, Eve
+    # 1. Create Users: Harsh, Archit, Meet, Minhal
     users_data = [
-        ("alice", "alice123", "Alice Alston (Math Lead)"),
-        ("bob", "bob123", "Bob Builder (Data Lead)"),
-        ("charlie", "charlie123", "Charlie Clark (Systems Lead)"),
-        ("eve", "eve123", "Eve Eavesdropper (Analyst)")
+        ("harsh", "harsh123", "Harsh (Math Lead)"),
+        ("archit", "archit123", "Archit (Data Lead)"),
+        ("meet", "meet123", "Meet (Systems Lead)"),
+        ("minhal", "minhal123", "Minhal (Analyst)")
     ]
     
     user_ids = {}
@@ -44,7 +44,7 @@ def seed_database():
     ]
     
     created_keys = {}
-    for user_name in ["alice", "bob"]:
+    for user_name in ["harsh", "archit"]:
         uid = user_ids[user_name]
         for name, mat, dim in sample_keys:
             is_valid, reason, diag = check_key_validity(mat, 26)
@@ -63,37 +63,37 @@ def seed_database():
     print(f"Sample keys inserted: {len(created_keys)} keys")
     
     # 3. Seed Sample Encrypted Messages (CIPHERTEXT ONLY)
-    # Alice sends Bob a 200+ character message demonstrating the handbook requirement!
+    # Harsh sends Archit a 200+ character message demonstrating the handbook requirement!
     msg_200 = (
         "LINEAR ALGEBRA IS THE FOUNDATION OF MODERN COMPUTING AND INFORMATION SECURITY. "
         "IN BLOCK CIPHERS LIKE THE HILL CIPHER AND AES, INVERTIBLE MATRICES PERFORM DETERMINISTIC "
         "LINEAR TRANSFORMATIONS OVER FINITE FIELDS."
     )
     
-    alice_key_id = created_keys["alice_2"]
-    k_data = db.get_key_by_id(alice_key_id)
+    harsh_key_id = created_keys["harsh_2"]
+    k_data = db.get_key_by_id(harsh_key_id)
     cipher_engine = HillCipher(k_data["matrix"])
     enc_res = cipher_engine.encrypt(msg_200)
     
     # Save to database (Stores ciphertext ONLY)
     db.send_message(
-        sender_id=user_ids["alice"],
-        receiver_id=user_ids["bob"],
-        key_id=alice_key_id,
+        sender_id=user_ids["harsh"],
+        receiver_id=user_ids["archit"],
+        key_id=harsh_key_id,
         ciphertext=enc_res["ciphertext"],
         pad_count=enc_res["pad_count"]
     )
     
-    # Bob sends Alice a 3x3 encrypted message
-    bob_key_id = created_keys["bob_3"]
-    k_data3 = db.get_key_by_id(bob_key_id)
+    # Archit sends Harsh a 3x3 encrypted message
+    archit_key_id = created_keys["archit_3"]
+    k_data3 = db.get_key_by_id(archit_key_id)
     cipher_engine3 = HillCipher(k_data3["matrix"])
     enc_res3 = cipher_engine3.encrypt("RETRIEVED CIPHERTEXT AND CONFIRMED VECTOR SUBSPACE PROPERTIES")
     
     db.send_message(
-        sender_id=user_ids["bob"],
-        receiver_id=user_ids["alice"],
-        key_id=bob_key_id,
+        sender_id=user_ids["archit"],
+        receiver_id=user_ids["harsh"],
+        key_id=archit_key_id,
         ciphertext=enc_res3["ciphertext"],
         pad_count=enc_res3["pad_count"]
     )

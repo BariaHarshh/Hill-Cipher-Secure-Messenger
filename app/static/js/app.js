@@ -121,7 +121,7 @@ function initPersonas() {
 }
 
 function updateAccountCard(u) {
-  const isEve = u.username === "eve";
+  const isEve = u.username === "minhal";
   el("user-avatar").textContent = u.username[0].toUpperCase();
   el("user-avatar").className   = `avatar ${isEve ? "avatar-eve" : "avatar-op"}`;
   el("user-role-label").className  = `acc-label ${isEve ? "eve-label" : ""}`;
@@ -330,15 +330,15 @@ function initCompose() {
 async function loadInbox() {
   const list = el("inbox-list");
   if (!list) return;
-  const isEve = state.currentUser?.username === "eve";
+  const isEve = state.currentUser?.username === "minhal";
   const msgs  = await api("/api/inbox");
 
   if (!msgs?.length) {
     list.innerHTML = isEve
       ? `<div class="empty-state eve-empty fade-in">
            <div class="empty-icon">🕵️</div>
-           <div class="empty-title">Attacker Mode — Eve</div>
-           <div class="empty-hint">No messages for Eve. Switch to Alice or Bob to send messages, then visit <strong>Cryptanalysis</strong> to crack them.</div>
+           <div class="empty-title">Attacker Mode — Minhal</div>
+           <div class="empty-hint">No messages for Minhal. Switch to Harsh or Archit to send messages, then visit <strong>Cryptanalysis</strong> to crack them.</div>
          </div>`
       : `<div class="empty-state fade-in">
            <div class="empty-icon">📭</div>
@@ -467,11 +467,11 @@ async function renderKpaSetup() {
 
   setup.innerHTML = `
     <div class="kpa-step fade-in">
-      <div class="kpa-step-title">🔒 Alice's Secret Key</div>
+      <div class="kpa-step-title">🔒 Harsh's Secret Key</div>
       <div id="kpa-s-mat"></div>
     </div>
     <div class="kpa-step fade-in">
-      <div class="kpa-step-title" style="color:var(--red);">📡 Eve's Interception</div>
+      <div class="kpa-step-title" style="color:var(--red);">📡 Minhal's Interception</div>
       <p style="font-size:0.84rem;color:var(--text-2);margin-bottom:0.3rem;"><strong>Plaintext:</strong> <code>${plain}</code></p>
       <p style="font-size:0.84rem;color:var(--text-2);"><strong>Ciphertext:</strong> <code>${d.ciphertext}</code></p>
     </div>`;
@@ -494,7 +494,7 @@ async function runKpa() {
       <span style="font-size:1.5rem;">🎉</span>
       <div>
         <div style="font-size:1rem;font-weight:800;">SUCCESS — Key Cracked</div>
-        <div style="font-size:0.84rem;opacity:0.85;">Eve recovered the exact key using $K \\equiv C \\cdot P^{-1} \\pmod{26}$.</div>
+        <div style="font-size:0.84rem;opacity:0.85;">Minhal recovered the exact key using $K \\equiv C \\cdot P^{-1} \\pmod{26}$.</div>
       </div>
     </div>
     <div class="two-col-equal fade-in" style="margin-bottom:1rem;">

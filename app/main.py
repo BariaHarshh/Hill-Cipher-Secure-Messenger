@@ -46,7 +46,7 @@ processor = TextProcessor()
 
 # ─── Session state defaults ───────────────────────────────────────────────────
 if "user" not in st.session_state or st.session_state.user is None:
-    st.session_state.user = db.authenticate_user("alice", "alice123")
+    st.session_state.user = db.authenticate_user("harsh", "harsh123")
 
 # ─── Design System CSS ───────────────────────────────────────────────────────
 st.markdown("""
@@ -492,7 +492,7 @@ curr_u        = st.session_state.user
 curr_name     = curr_u["full_name"]  if curr_u else "Guest"
 curr_user_id  = curr_u["id"]         if curr_u else None
 curr_uname    = curr_u["username"]   if curr_u else "guest"
-is_eve        = (curr_uname == "eve")
+is_eve        = (curr_uname == "minhal")
 
 col_acc, col_sw = st.columns([1.1, 1.9], gap="medium")
 
@@ -521,14 +521,14 @@ with col_acc:
 with col_sw:
     st.caption("Switch identity to simulate multi-user encrypted messaging:")
     p1, p2, p3, p4 = st.columns(4)
-    if p1.button("👩‍💼 Alice",     use_container_width=True, type="primary"   if curr_uname == "alice"   else "secondary"):
-        st.session_state.user = db.authenticate_user("alice",   "alice123");   st.rerun()
-    if p2.button("👨‍💼 Bob",       use_container_width=True, type="primary"   if curr_uname == "bob"     else "secondary"):
-        st.session_state.user = db.authenticate_user("bob",     "bob123");     st.rerun()
-    if p3.button("👨‍💻 Charlie",   use_container_width=True, type="primary"   if curr_uname == "charlie" else "secondary"):
-        st.session_state.user = db.authenticate_user("charlie", "charlie123"); st.rerun()
-    if p4.button("🕵️ Eve",        use_container_width=True, type="primary"   if is_eve                  else "secondary"):
-        st.session_state.user = db.authenticate_user("eve",     "eve123");     st.rerun()
+    if p1.button("🧮 Harsh",      use_container_width=True, type="primary"   if curr_uname == "harsh"   else "secondary"):
+        st.session_state.user = db.authenticate_user("harsh",   "harsh123");   st.rerun()
+    if p2.button("📊 Archit",     use_container_width=True, type="primary"   if curr_uname == "archit"  else "secondary"):
+        st.session_state.user = db.authenticate_user("archit",  "archit123");  st.rerun()
+    if p3.button("⚙️ Meet",       use_container_width=True, type="primary"   if curr_uname == "meet"    else "secondary"):
+        st.session_state.user = db.authenticate_user("meet",    "meet123");    st.rerun()
+    if p4.button("🕵️ Minhal",     use_container_width=True, type="primary"   if is_eve                  else "secondary"):
+        st.session_state.user = db.authenticate_user("minhal",  "minhal123");  st.rerun()
 
 st.write("")
 
@@ -745,9 +745,9 @@ with tab_chat:
                 st.markdown("""
                 <div class="empty-state" style="background:rgba(244,63,94,0.05);border-color:rgba(244,63,94,0.3);">
                   <div class="icon">🕵️</div>
-                  <div class="title" style="color:#FB7185;">Attacker Mode — Eve</div>
+                  <div class="title" style="color:#FB7185;">Attacker Mode — Minhal</div>
                   <div class="hint" style="color:rgba(251,113,133,0.75);">
-                    No messages addressed to Eve. Switch to <strong>Alice</strong> or <strong>Bob</strong>
+                    No messages addressed to Minhal. Switch to <strong>Harsh</strong> or <strong>Archit</strong>
                     to send ciphertexts, then visit the <strong>Cryptanalysis tab</strong> to crack them!
                   </div>
                 </div>
@@ -931,11 +931,11 @@ with tab_kpa:
 
     kpa_l, kpa_r = st.columns(2)
     with kpa_l:
-        st.markdown("""<div class="card-title">🔒 Alice's Secret Key (K<sub>secret</sub>) — Hidden from Eve</div>""", unsafe_allow_html=True)
+        st.markdown("""<div class="card-title">🔒 Harsh's Secret Key (K<sub>secret</sub>) — Hidden from Minhal</div>""", unsafe_allow_html=True)
         st.latex(r"K_{secret} = \begin{pmatrix}" + r" \\ ".join([" & ".join(map(str, r)) for r in target_secret]) + r"\end{pmatrix}")
 
     with kpa_r:
-        st.markdown('<div class="card-title">📡 Eve\'s Intercepted Traffic</div>', unsafe_allow_html=True)
+        st.markdown('<div class="card-title">📡 Minhal\'s Intercepted Traffic</div>', unsafe_allow_html=True)
         st.markdown(f"**Deduced Plaintext P:** `{plain_intercept}`")
         st.markdown(f"**Intercepted Ciphertext C:** `{sim_enc['ciphertext']}`")
 
@@ -950,7 +950,7 @@ with tab_kpa:
               <div>
                 <div style="font-size:1rem;font-weight:800;">SUCCESS — Secret Key Cracked via Linear System</div>
                 <div style="font-size:0.84rem;opacity:0.85;margin-top:0.15rem;">
-                  Eve recovered the exact key matrix with 100% mathematical accuracy using K ≡ C · P⁻¹ (mod 26).
+                  Minhal recovered the exact key matrix with 100% mathematical accuracy using K ≡ C · P⁻¹ (mod 26).
                 </div>
               </div>
             </div>
@@ -961,7 +961,7 @@ with tab_kpa:
                 st.markdown("**Original Secret $K_{secret}$:**")
                 st.latex(r"K_{secret} = \begin{pmatrix}" + r" \\ ".join([" & ".join(map(str, r)) for r in target_secret]) + r"\end{pmatrix}")
             with r2:
-                st.markdown("**Eve's Recovered $K_{recovered}$:**")
+                st.markdown("**Minhal's Recovered $K_{recovered}$:**")
                 st.latex(r"K_{recovered} = \begin{pmatrix}" + r" \\ ".join([" & ".join(map(str, r)) for r in result["recovered_key"]]) + r"\end{pmatrix}")
 
             st.markdown("#### Mathematical Derivation Steps:")
