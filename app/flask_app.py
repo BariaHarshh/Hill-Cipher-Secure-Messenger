@@ -83,6 +83,42 @@ def switch_user():
     return jsonify({"success": True, "user": safe_json(user)})
 
 
+@app.route("/api/register", methods=["POST"])
+def register_user_api():
+    data      = request.get_json() or {}
+    username  = (data.get("username") or "").strip().lower()
+    password  = data.get("password") or ""
+    full_name = (data.get("full_name") or "").strip() or username.capitalize()
+
+    if not username or not password:
+        return jsonify({"success": False, "error": "Username and password are required."}), 400
+
+    ok, msg, uid = db.register_user(username, password, full_name)
+    if not ok:
+        return jsonify({"success": False, "error": msg}), 400
+
+    user = db.authenticate_user(username, password)
+    session["user"] = safe_json(user)
+    return jsonify({"success": True, "message": msg, "user": safe_json(user)})
+
+
+@app.route("/api/login", methods=["POST"])
+def login_user_api():
+    data     = request.get_json() or {}
+    username = (data.get("username") or "").strip().lower()
+    password = data.get("password") or ""
+
+    if not username or not password:
+        return jsonify({"success": False, "error": "Username and password are required."}), 400
+
+    user = db.authenticate_user(username, password)
+    if not user:
+        return jsonify({"success": False, "error": "Invalid username or password."}), 401
+
+    session["user"] = safe_json(user)
+    return jsonify({"success": True, "user": safe_json(user)})
+
+
 @app.route("/api/users")
 def all_users():
     users = db.get_all_users()

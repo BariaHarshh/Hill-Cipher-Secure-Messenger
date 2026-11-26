@@ -549,6 +549,65 @@ function initValidation() {
   });
 }
 
+// ── Auth Modal (Login / Register) ─────────────────────────────────────────
+function initAuthModal() {
+  const modal   = el("auth-modal");
+  const openBtn = el("open-auth-btn");
+  const closeBtn = el("close-auth-btn");
+  const loginForm = el("login-form");
+  const regForm   = el("register-form");
+
+  openBtn?.addEventListener("click", () => modal?.classList.remove("hidden"));
+  closeBtn?.addEventListener("click", () => modal?.classList.add("hidden"));
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.add("hidden");
+  });
+
+  qsa(".auth-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      qsa(".auth-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      const isLogin = tab.dataset.auth === "login";
+      loginForm?.classList.toggle("hidden", !isLogin);
+      regForm?.classList.toggle("hidden", isLogin);
+    });
+  });
+
+  function applyLoggedInUser(user) {
+    state.currentUser = user;
+    updateAccountCard(user);
+    qsa(".persona-btn").forEach(b => b.classList.toggle("active", b.dataset.user === user.username));
+    populateRecipientSelect();
+    loadInbox();
+    modal?.classList.add("hidden");
+  }
+
+  loginForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = await post("/api/login", {
+      username: el("login-username").value,
+      password: el("login-password").value,
+    });
+    if (!d.success) { toast(d.error || "Login failed", "error"); return; }
+    applyLoggedInUser(d.user);
+    loginForm.reset();
+    toast(`Logged in as ${d.user.full_name}`, "success");
+  });
+
+  regForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = await post("/api/register", {
+      full_name: el("reg-fullname").value,
+      username:  el("reg-username").value,
+      password:  el("reg-password").value,
+    });
+    if (!d.success) { toast(d.error || "Registration failed", "error"); return; }
+    applyLoggedInUser(d.user);
+    regForm.reset();
+    toast(`Account created: ${d.user.full_name}`, "success");
+  });
+}
+
 // ── Init ──────────────────────────────────────────────────────────────────
 async function init() {
   const user = await api("/api/current-user");
@@ -560,6 +619,7 @@ async function init() {
 
   initTabs();
   initPersonas();
+  initAuthModal();
   await populateRecipientSelect();
   initKeyModes();
   initCompose();

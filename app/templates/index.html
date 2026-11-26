@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
     onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
 
-  <link rel="stylesheet" href="/static/css/style.css?v=3" />
+  <link rel="stylesheet" href="/static/css/style.css?v=5" />
 </head>
 <body>
 
@@ -53,6 +53,7 @@
       <button class="persona-btn" data-user="archit">📊 Archit</button>
       <button class="persona-btn" data-user="meet">⚙️ Meet</button>
       <button class="persona-btn eve-btn" data-user="minhal">🕵️ Minhal</button>
+      <button class="btn-secondary" id="open-auth-btn" style="margin-left:0.35rem;">🔑 Login / Register</button>
     </div>
   </div>
 
@@ -263,6 +264,48 @@
   </footer>
 </div>
 
-<script src="/static/js/app.js?v=4"></script>
+<!-- Auth Modal (Login / Register) -->
+<div id="auth-modal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span class="modal-title">🔑 Account Access</span>
+      <button class="modal-close" id="close-auth-btn" aria-label="Close">✕</button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth="login">Login</button>
+      <button class="auth-tab" data-auth="register">Register</button>
+    </div>
+
+    <form id="login-form" class="auth-form">
+      <div class="field-group">
+        <label class="field-label">Username</label>
+        <input type="text" id="login-username" class="input-select" placeholder="e.g. harsh" required />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Password</label>
+        <input type="password" id="login-password" class="input-select" placeholder="Enter password" required />
+      </div>
+      <button type="submit" class="btn-primary full-width">Login</button>
+    </form>
+
+    <form id="register-form" class="auth-form hidden">
+      <div class="field-group">
+        <label class="field-label">Full Name</label>
+        <input type="text" id="reg-fullname" class="input-select" placeholder="e.g. Priya Patel (Guest)" required />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Username</label>
+        <input type="text" id="reg-username" class="input-select" placeholder="e.g. priya" required />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Password</label>
+        <input type="password" id="reg-password" class="input-select" placeholder="Create password" required />
+      </div>
+      <button type="submit" class="btn-primary full-width">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<script src="/static/js/app.js?v=5"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 ### **Linear Algebra University Project | BTech CSE**
 **School of Engineering, JG University**
 
-An end-to-end secure messaging application built from first principles of **Linear Algebra** (matrices, determinants, modular inverses, linear transformations, and systems of linear equations), integrated with **SQLite DBMS**, **DSA (Custom Hash Map)**, and an interactive **Streamlit Web UI**.
+An end-to-end secure messaging application built from first principles of **Linear Algebra** (matrices, determinants, modular inverses, linear transformations, and systems of linear equations), integrated with **SQLite DBMS**, **DSA (Custom Hash Map)**, and a **Flask + HTML/CSS/JS Web UI**.
 
 ---
 
@@ -47,9 +47,17 @@ Hill Cipher Secure Messenger/
 │   ├── hash_map.py                # Custom Hash Map with separate chaining
 │   └── text_processor.py          # String sanitization, 'X'-padding, and vector chunking
 │
-├── app/                           # Web Application UI (Streamlit)
+├── app/                           # Web Application UI (Flask + HTML/CSS/JS)
 │   ├── __init__.py
-│   └── main.py                    # Interactive 5-tab application
+│   ├── flask_app.py               # Flask REST API & server entry point
+│   ├── main.py                    # Legacy Streamlit interface (preserved)
+│   ├── templates/
+│   │   └── index.html             # Single-page 5-tab interface
+│   └── static/
+│       ├── css/style.css          # Light cream theme stylesheet
+│       └── js/app.js              # Interactive frontend logic
+│
+├── screenshots/                   # Application UI screenshots
 │
 ├── tests/                         # Unit tests & verification
 │   ├── test_math_engine.py        # Core matrix & validity tests
@@ -58,7 +66,8 @@ Hill Cipher Secure Messenger/
 │   └── test_db_and_ds.py          # Hash map & SQLite tests
 │
 └── report/                        # University Project Report
-    └── FINAL_PROJECT_REPORT.md    # 8-section formal project report with hand-solved 3x3 proof
+    ├── FINAL_PROJECT_REPORT.md    # 8-section formal project report (Markdown)
+    └── FINAL_PROJECT_REPORT.pdf   # Exported PDF report for submission
 ```
 
 ---
@@ -67,12 +76,12 @@ Hill Cipher Secure Messenger/
 
 ### 1. Prerequisites
 - Python 3.10+ (tested on Python 3.14)
-- Dependencies: `numpy`, `streamlit`, `pytest`, `pandas`
+- Dependencies: `numpy`, `flask`, `pytest`, `pandas`
 
 ### 2. Installation
 Open your terminal in the project directory:
 ```bash
-pip install numpy streamlit pytest pandas
+pip install numpy flask pytest pandas
 ```
 
 ### 3. Initialize & Seed Database
@@ -88,18 +97,25 @@ python -m pytest tests/ -v
 ```
 
 ### 5. Launch the Web Application
-Start the Streamlit interface:
+Start the Flask web server:
 ```bash
-streamlit run app/main.py
+python app/flask_app.py
 ```
-Then open your browser at `http://localhost:8501`.
+Then open your browser at `http://127.0.0.1:5000`.
+
+---
+
+## 📸 Screenshots
+
+### Secure Messenger (Encryption, Ciphertext-Only Storage & Decryption)
+![CipherMatrix Messenger](screenshots/messenger.png)
 
 ---
 
 ## 🖥️ Application Walkthrough
 
 ### 💬 Tab 1: Secure Messenger
-- **Login / Register:** Quick 1-click login as Harsh (Math Lead) or Archit (Data Lead).
+- **Login / Register:** Quick 1-click persona switching (`Harsh`, `Archit`, `Meet`, `Minhal`) plus a **Login / Register** modal for creating new accounts.
 - **Compose & Encrypt:** Select recipient, choose key dimension ($2 \times 2, 3 \times 3, 4 \times 4$) or generate a valid key, insert sample 200-character message, and view live block-by-block vector multiplication $C_i \equiv K \cdot P_i \pmod{26}$.
 - **Inbox & Decryption:** Inspect received messages. Notice that the database stores **CIPHERTEXT ONLY**. Click "Decrypt" to invoke $K^{-1} \pmod{26}$ and view mathematical trace.
 
